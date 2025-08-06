@@ -83,7 +83,13 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
   }, [isActive, secondsLeft, mode, switchMode]);
 
   const handleSaveSettings = () => {
-    setSettings(tempSettings);
+    const newWork = Math.max(1, tempSettings.work);
+    const newShortBreak = Math.max(1, tempSettings.shortBreak);
+    const newLongBreak = Math.max(1, tempSettings.longBreak);
+
+    const newSettings = { work: newWork, shortBreak: newShortBreak, longBreak: newLongBreak };
+    setSettings(newSettings);
+    setTempSettings(newSettings);
     setIsSettingsOpen(false);
     toast({
       title: 'Settings Saved',
@@ -111,18 +117,18 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
       </CardHeader>
       <CardContent className="flex-grow flex flex-col items-center justify-center space-y-4">
         <Tabs value={mode} onValueChange={(value) => switchMode(value as TimerMode)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-3 text-xs sm:text-sm">
             <TabsTrigger value="work">Work ({settings.work}m)</TabsTrigger>
-            <TabsTrigger value="shortBreak">Short Break ({settings.shortBreak}m)</TabsTrigger>
-            <TabsTrigger value="longBreak">Long Break ({settings.longBreak}m)</TabsTrigger>
+            <TabsTrigger value="shortBreak">Break ({settings.shortBreak}m)</TabsTrigger>
+            <TabsTrigger value="longBreak">L-Break ({settings.longBreak}m)</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="relative flex items-center justify-center">
-            <Progress value={progress} className="h-32 w-32 rounded-full absolute -z-10" style={{'--progress': `${progress}%`, background: `conic-gradient(hsl(var(--primary)) calc(var(--progress)), hsl(var(--secondary)) 0)`}}/>
-             <span className="text-5xl font-bold font-mono">{formatTime(secondsLeft)}</span>
+            <Progress value={progress} className="h-32 w-32 sm:h-40 sm:w-40 rounded-full absolute -z-10" style={{'--progress': `${progress}%`, background: `conic-gradient(hsl(var(--primary)) calc(var(--progress)), hsl(var(--secondary)) 0)`}}/>
+             <span className="text-4xl sm:text-5xl font-bold font-mono">{formatTime(secondsLeft)}</span>
         </div>
         <div className="flex items-center gap-4">
-          <Button onClick={toggleTimer} size="lg" className="w-32">
+          <Button onClick={toggleTimer} size="lg" className="w-28 sm:w-32">
             {isActive ? <Pause className="mr-2" /> : <Play className="mr-2" />}
             {isActive ? 'Pause' : 'Start'}
           </Button>
@@ -132,9 +138,9 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
         </div>
       </CardContent>
     </Card>
-     <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+     <Dialog open={isSettingsOpen} onOpenChange={(isOpen) => { if(!isOpen) setTempSettings(settings); setIsSettingsOpen(isOpen); }}>
         <DialogContent
-          className="w-[90vw] max-w-md rounded-lg"
+          className="w-[90vw] max-w-md rounded-lg animate-slide-in-from-top-centered data-[state=closed]:animate-slide-out-to-bottom-centered"
         >
           <DialogHeader>
             <DialogTitle>Pomodoro Settings</DialogTitle>
@@ -147,8 +153,9 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
               <Input
                 id="work-duration"
                 type="number"
+                min="1"
                 value={tempSettings.work}
-                onChange={(e) => setTempSettings({...tempSettings, work: parseInt(e.target.value, 10) || 0})}
+                onChange={(e) => setTempSettings({...tempSettings, work: parseInt(e.target.value, 10) || 1})}
                 className="col-span-3"
               />
             </div>
@@ -159,8 +166,9 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
               <Input
                 id="short-break-duration"
                 type="number"
+                min="1"
                 value={tempSettings.shortBreak}
-                onChange={(e) => setTempSettings({...tempSettings, shortBreak: parseInt(e.target.value, 10) || 0})}
+                onChange={(e) => setTempSettings({...tempSettings, shortBreak: parseInt(e.target.value, 10) || 1})}
                 className="col-span-3"
               />
             </div>
@@ -171,14 +179,15 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
               <Input
                 id="long-break-duration"
                 type="number"
+                min="1"
                 value={tempSettings.longBreak}
-                onChange={(e) => setTempSettings({...tempSettings, longBreak: parseInt(e.target.value, 10) || 0})}
+                onChange={(e) => setTempSettings({...tempSettings, longBreak: parseInt(e.target.value, 10) || 1})}
                 className="col-span-3"
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsSettingsOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { setTempSettings(settings); setIsSettingsOpen(false); }}>Cancel</Button>
             <Button onClick={handleSaveSettings}>
                 <Save className="mr-2" />
                 Save Changes

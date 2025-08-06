@@ -31,7 +31,7 @@ interface WeatherClockProps {
 
 export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: WeatherClockProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
-  const [time, setTime] = useState<Date | null>(null);
+  const [time, setTime] = useState<Date | null>(new Date());
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -147,10 +147,6 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customLocation]);
   
-  useEffect(() => {
-    setTime(new Date());
-  }, []);
-
   const loading = isPending;
 
   return (
@@ -187,6 +183,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             objectFit="cover"
             className="absolute inset-0 z-0 opacity-30 blur-sm"
             data-ai-hint={`${weatherData.condition} weather`}
+            priority
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
@@ -197,7 +194,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
               <Skeleton className="h-8 w-1/2 mx-auto" />
             ) : (
               <CardTitle
-                className="text-2xl cursor-pointer hover:text-primary transition-colors"
+                className="text-2xl sm:text-3xl cursor-pointer hover:text-primary transition-colors"
                 onClick={() => {
                   setLocationInput(weatherData?.city || '');
                   setIsLocationModalOpen(true)
@@ -215,17 +212,17 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
           {loading ? (
              <Skeleton className="h-6 w-1/3 mx-auto" />
           ) : (
-             <div className="text-base text-muted-foreground">{weatherData?.condition}</div>
+             <div className="text-base sm:text-lg text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div 
-                className="text-7xl font-bold font-headline tracking-tighter"
+                className="text-6xl sm:text-7xl font-bold font-headline tracking-tighter"
                 style={{ textShadow: timeShadow }}
             >
                 {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : <Skeleton className="w-64 h-20" />}
             </div>
-            <div className="text-lg text-muted-foreground">
+            <div className="text-base sm:text-lg text-muted-foreground">
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
             </div>
         </CardContent>
@@ -249,8 +246,8 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             <>
             <div className="flex items-end justify-between">
                 <div className="flex items-start">
-                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
-                    {!loading && <span className="text-2xl font-medium mt-1">°C</span>}
+                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
+                    {!loading && <span className="text-xl sm:text-2xl font-medium mt-1">°C</span>}
                 </div>
                 {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt="" /> }
             </div>
@@ -313,5 +310,3 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
     </Card>
   );
 }
-
-    

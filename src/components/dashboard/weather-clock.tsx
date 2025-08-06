@@ -222,7 +222,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
       {weatherData && !bgImageUrl && (
         <Image
             src="https://placehold.co/1080x1920.png"
-            alt={weatherData.condition}
+            alt={weatherData.condition || 'weather background'}
             fill
             className="absolute inset-0 z-0 opacity-30 blur-sm"
             data-ai-hint={`${weatherData.condition} weather`}
@@ -264,21 +264,13 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
           {loading ? (
              <Skeleton className="h-6 w-1/3 mx-auto" />
           ) : (
-             <div className="text-base sm:text-lg lg:text-xl text-muted-foreground">{weatherData?.condition}</div>
+             <div className="text-base sm:text-lg text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
+        
         <CardContent className="flex-grow flex flex-col justify-center items-center p-2 sm:p-4">
-            <div 
-                className="text-6xl sm:text-7xl md:text-8xl font-bold font-headline tracking-tighter"
-                style={{ textShadow: timeShadow }}
-            >
-                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : <Skeleton className="w-64 h-20" />}
-            </div>
-            <div className="text-base sm:text-lg lg:text-xl text-muted-foreground mt-2">
-                {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
-            </div>
              <div 
-              className="mt-4 text-sm sm:text-base text-center cursor-pointer px-4"
+              className="mb-4 text-sm sm:text-base text-center cursor-pointer px-4"
               onClick={handleFetchQuote}
             >
               {quote && !isQuotePending ? (
@@ -293,7 +285,17 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                 </div>
               )}
             </div>
+            <div 
+                className="text-6xl sm:text-7xl md:text-8xl font-bold font-headline tracking-tighter"
+                style={{ textShadow: timeShadow }}
+            >
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : <Skeleton className="w-64 h-20" />}
+            </div>
+            <div className="text-base sm:text-lg text-muted-foreground mt-2">
+                {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
+            </div>
         </CardContent>
+        
          <CardContent className="flex-shrink-0 flex flex-col justify-end p-4 sm:p-6">
             {error && !loading && (
                 <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
@@ -314,12 +316,12 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             <>
             <div className="flex items-end justify-between">
                 <div className="flex items-start">
-                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl lg:text-8xl font-bold font-headline">{weatherData?.temperature}</span> }
-                    {!loading && <span className="text-xl sm:text-2xl lg:text-3xl font-medium mt-1">°C</span>}
+                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
+                    {!loading && <span className="text-xl sm:text-2xl mt-1">°C</span>}
                 </div>
                 {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt={weatherData.condition} /> }
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm sm:text-base mt-4">
+            <div className="grid grid-cols-2 gap-x-4 text-sm sm:text-base mt-2">
                 <div className="flex items-center justify-center gap-2">
                     <Droplets className="h-4 w-4 text-muted-foreground" />
                     {loading ? <Skeleton className="w-20 h-5" /> : <span>Humidity: {weatherData?.humidity}%</span>}

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, TouchEvent } from 'react';
+import { useState, TouchEvent, useEffect } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { DailyQuote } from "@/components/dashboard/daily-quote";
@@ -12,6 +12,18 @@ import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carouse
 
 export default function Home() {
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
 
   const handleTouchStart = (e: TouchEvent) => {
     setTouchStartY(e.touches[0].clientY);
@@ -27,12 +39,20 @@ export default function Home() {
 
     // Swipe up gesture
     if (deltaY > 50) { // 50px threshold for swipe
-      const elem = document.documentElement;
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen().catch((err) => {
-          console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-        });
-      }
+        if (isFullscreen) {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch((err) => {
+                    console.error(`Error attempting to exit full-screen mode: ${err.message} (${err.name})`);
+                });
+            }
+        } else {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch((err) => {
+                console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+                });
+            }
+        }
     }
 
     setTouchStartY(null);

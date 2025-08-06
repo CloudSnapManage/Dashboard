@@ -156,12 +156,12 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
       )}
       {weatherData && !error && (
         <Image
-            src={`https://openweathermap.org/img/wn/${weatherData.icon}@4x.png`}
+            src="https://placehold.co/1080x1920.png"
             alt={weatherData.condition}
             layout="fill"
             objectFit="cover"
-            className="absolute inset-0 z-0 opacity-20"
-            data-ai-hint="weather condition image"
+            className="absolute inset-0 z-0 opacity-30 blur-sm"
+            data-ai-hint={`${weatherData.condition} weather`}
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
@@ -224,7 +224,7 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
                     {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
                     {!loading && <span className="text-2xl font-medium mt-1">°C</span>}
                 </div>
-                {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : <Sun className="h-16 w-16 text-yellow-400" /> }
+                {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt="" /> }
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm mt-4">
                 <div className="flex items-center justify-center gap-2">

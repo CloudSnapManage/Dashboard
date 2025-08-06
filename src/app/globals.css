@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -64,5 +65,36 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+@layer utilities {
+  @keyframes slide-in-from-top-centered {
+    from {
+      transform: translate(-50%, -100%);
+      opacity: 0;
+    }
+    to {
+      transform: translate(-50%, -50%);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-out-to-bottom-centered {
+    from {
+      transform: translate(-50%, -50%);
+      opacity: 1;
+    }
+    to {
+      transform: translate(-50%, 100%);
+      opacity: 0;
+    }
+  }
+
+  .animate-slide-in-from-top-centered {
+    animation: slide-in-from-top-centered 0.3s ease-out;
+  }
+
+  .animate-slide-out-to-bottom-centered {
+    animation: slide-out-to-bottom-centered 0.3s ease-in;
   }
 }

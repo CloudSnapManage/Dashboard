@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, TouchEvent, useEffect, useRef, MouseEvent } from 'react';
+import { useState, TouchEvent, useEffect, useRef } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { DailyQuote } from "@/components/dashboard/daily-quote";
@@ -11,7 +11,7 @@ import { TodoList } from "@/components/dashboard/todo-list";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ArrowUp, ArrowDown, GripVertical } from 'lucide-react';
+import { ArrowUp, ArrowDown, GripVertical, Moon, Sun, Maximize, Minimize, Settings as SettingsIcon } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 
 const componentMap = {
@@ -37,11 +37,27 @@ const defaultWidgets: WidgetKey[] = [
 
 export default function Home() {
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isLayoutSettingsOpen, setIsLayoutSettingsOpen] = useState(false);
+  const [isGeneralSettingsOpen, setIsGeneralSettingsOpen] = useState(false);
+  const [isPomodoroSettingsOpen, setIsPomodoroSettingsOpen] = useState(false);
   const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
-  
+  const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('dashboard-theme', 'light');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   const tapCount = useRef(0);
   const tapTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
+  };
 
   const openFullscreen = () => {
     const elem = document.documentElement;
@@ -64,6 +80,13 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    const fullscreenChangeHandler = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', fullscreenChangeHandler);
+    return () => document.removeEventListener('fullscreenchange', fullscreenChangeHandler);
+  }, []);
 
   const handleTap = () => {
     tapCount.current += 1;
@@ -81,7 +104,6 @@ export default function Home() {
         }, 800); // Reset after 800ms
     }
   }
-
 
   const handleTouchStart = (e: TouchEvent) => {
     setTouchStart({
@@ -106,11 +128,16 @@ export default function Home() {
       handleTap();
     }
 
-
-    // Swipe Down: Open Settings
-    if (deltaY > 50) {
-        setIsSettingsOpen(true);
+    // Swipe Down: Open Layout Settings
+    if (deltaY > 50 && Math.abs(deltaX) < 50) {
+        setIsLayoutSettingsOpen(true);
     }
+    
+    // Swipe Right: Open General Settings
+    if (deltaX < -50 && Math.abs(deltaY) < 50) {
+      setIsGeneralSettingsOpen(true);
+    }
+
 
     setTouchStart(null);
   };
@@ -127,7 +154,6 @@ export default function Home() {
     }
   };
 
-
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -138,18 +164,20 @@ export default function Home() {
       <Carousel className="w-full h-full">
         <CarouselContent>
            {widgets.map((widgetKey) => {
-              const { Component } = componentMap[widgetKey];
+              const WidgetComponent = componentMap[widgetKey].Component;
               return (
                 <CarouselItem key={widgetKey}>
                   <div className="h-screen w-full p-4 sm:p-6">
-                    <Component />
+                    {widgetKey === 'PomodoroTimer' ? <PomodoroTimer isSettingsOpen={isPomodoroSettingsOpen} setIsSettingsOpen={setIsPomodoroSettingsOpen} /> : <WidgetComponent />}
                   </div>
                 </CarouselItem>
               );
             })}
         </CarouselContent>
       </Carousel>
-      <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+
+      {/* Layout Settings Sheet */}
+      <Sheet open={isLayoutSettingsOpen} onOpenChange={setIsLayoutSettingsOpen}>
         <SheetContent side="bottom" className="h-[80vh] flex flex-col">
           <SheetHeader>
             <SheetTitle>Customize Layout</SheetTitle>
@@ -176,6 +204,30 @@ export default function Home() {
           </div>
         </SheetContent>
       </Sheet>
+
+      {/* General Settings Sheet */}
+      <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Settings</SheetTitle>
+          </SheetHeader>
+          <div className="py-4 grid grid-cols-2 gap-4">
+              <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={toggleTheme}>
+                  {theme === 'light' ? <Moon /> : <Sun />}
+                  <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+              </Button>
+              <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={toggleFullscreen}>
+                  {isFullscreen ? <Minimize /> : <Maximize />}
+                  <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+              </Button>
+               <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={() => setIsPomodoroSettingsOpen(true)}>
+                  <SettingsIcon />
+                  <span>Pomodoro</span>
+              </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
     </div>
   );
 }

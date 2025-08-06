@@ -2,12 +2,10 @@
 'use client';
 
 import { useState, TouchEvent, useEffect, useRef, useCallback } from 'react';
-import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { PomodoroTimer, TimerMode } from "@/components/dashboard/pomodoro-timer";
-import { QuickNotes } from "@/components/dashboard/quick-notes";
-import { TodoList } from "@/components/dashboard/todo-list";
 import { DailyQuote } from '@/components/dashboard/daily-quote';
+import { PlannerWidget } from '@/components/dashboard/planner';
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -21,9 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 const componentMap = {
   WeatherClock: { name: 'Weather & Clock', Component: WeatherClock },
   PomodoroTimer: { name: 'Pomodoro Timer', Component: PomodoroTimer },
-  TodoList: { name: 'To-Do List', Component: TodoList },
-  QuickNotes: { name: 'Quick Notes', Component: QuickNotes },
-  CalendarWidget: { name: 'Calendar', Component: CalendarWidget },
+  Planner: { name: 'Planner', Component: PlannerWidget },
   DailyQuote: { name: 'Daily Quote', Component: DailyQuote },
 };
 
@@ -32,9 +28,7 @@ type WidgetKey = keyof typeof componentMap;
 const defaultWidgets: WidgetKey[] = [
   'WeatherClock',
   'PomodoroTimer',
-  'TodoList',
-  'QuickNotes',
-  'CalendarWidget',
+  'Planner',
   'DailyQuote',
 ];
 

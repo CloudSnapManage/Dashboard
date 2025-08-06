@@ -1,13 +1,12 @@
+
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ListTodo, Trash2, Plus } from 'lucide-react';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 type Todo = {
   id: number;
@@ -15,48 +14,60 @@ type Todo = {
   completed: boolean;
 };
 
-export function TodoList() {
-  const [todos, setTodos] = useLocalStorage<Todo[]>('todos', []);
+type TodosByDate = Record<string, Todo[]>;
+
+interface TodoListProps {
+  selectedDate: string;
+}
+
+export function TodoList({ selectedDate }: TodoListProps) {
+  const [allTodos, setAllTodos] = useLocalStorage<TodosByDate>('todos-by-date', {});
   const [newTodo, setNewTodo] = useState('');
+  
+  const todosForDate = allTodos[selectedDate] || [];
+
+  const updateTodosForDate = (newTodos: Todo[]) => {
+    setAllTodos({ ...allTodos, [selectedDate]: newTodos });
+  };
 
   const addTodo = (e: React.FormEvent) => {
     e.preventDefault();
     if (newTodo.trim() === '') return;
-    setTodos([...todos, { id: Date.now(), text: newTodo, completed: false }]);
+    const newTodos = [...todosForDate, { id: Date.now(), text: newTodo, completed: false }];
+    updateTodosForDate(newTodos);
     setNewTodo('');
   };
 
   const toggleTodo = (id: number) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
-      )
+    const newTodos = todosForDate.map((todo) =>
+      todo.id === id ? { ...todo, completed: !todo.completed } : todo
     );
+    updateTodosForDate(newTodos);
   };
 
   const deleteTodo = (id: number) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
+    const newTodos = todosForDate.filter((todo) => todo.id !== id);
+    updateTodosForDate(newTodos);
   };
 
   return (
-    <Card className="h-full flex flex-col select-text">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">To-Do List</CardTitle>
-        <ListTodo className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent className="flex-grow p-4 overflow-hidden">
-        <ScrollArea className="h-full pr-4">
+    <div className="h-full flex flex-col select-text">
+        <h4 className="text-sm font-medium flex items-center gap-2 mb-2">
+           <ListTodo className="h-4 w-4 text-muted-foreground" />
+           To-Do List
+        </h4>
+        <div className="flex-grow overflow-hidden">
           <div className="space-y-2">
-            {todos.length > 0 ? (
-                todos.map((todo) => (
+            {todosForDate.length > 0 ? (
+                todosForDate.map((todo) => (
               <div key={todo.id} className="flex items-center space-x-2 group">
                 <Checkbox
-                  id={`todo-${todo.id}`}
+                  id={`todo-${selectedDate}-${todo.id}`}
                   checked={todo.completed}
                   onCheckedChange={() => toggleTodo(todo.id)}
                 />
                 <label
-                  htmlFor={`todo-${todo.id}`}
+                  htmlFor={`todo-${selectedDate}-${todo.id}`}
                   className={`flex-grow text-sm ${
                     todo.completed ? 'line-through text-muted-foreground' : ''
                   }`}
@@ -74,13 +85,11 @@ export function TodoList() {
               </div>
             ))
             ) : (
-                <p className="text-sm text-muted-foreground text-center py-8">Your to-do list is empty. Add a task to get started!</p>
+                <p className="text-sm text-muted-foreground text-center py-4">No tasks for this day.</p>
             )}
           </div>
-        </ScrollArea>
-      </CardContent>
-      <CardFooter>
-        <form onSubmit={addTodo} className="flex w-full items-center space-x-2">
+        </div>
+        <form onSubmit={addTodo} className="flex w-full items-center space-x-2 mt-4">
           <Input
             type="text"
             placeholder="Add a new task..."
@@ -91,7 +100,6 @@ export function TodoList() {
             <Plus className="h-4 w-4" />
           </Button>
         </form>
-      </CardFooter>
-    </Card>
+    </div>
   );
 }

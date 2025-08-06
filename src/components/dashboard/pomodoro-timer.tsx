@@ -2,12 +2,12 @@
 'use client';
 
 import { useState, useEffect, useCallback, Dispatch, SetStateAction } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Timer, Play, Pause, RotateCcw, Save } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -88,41 +88,39 @@ export function PomodoroTimer({
 
   return (
     <>
-    <Card className="h-full flex flex-col">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">Pomodoro Timer</CardTitle>
-        <Timer className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent className="flex-grow flex flex-col items-center justify-center space-y-4">
-        <Tabs value={mode} onValueChange={(value) => switchMode(value as TimerMode)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 text-xs sm:text-sm">
-            <TabsTrigger value="work">Work ({settings.work}m)</TabsTrigger>
-            <TabsTrigger value="shortBreak">Break ({settings.shortBreak}m)</TabsTrigger>
-            <TabsTrigger value="longBreak">L-Break ({settings.longBreak}m)</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div className="relative flex items-center justify-center">
-            <Progress value={progress} className="h-32 w-32 sm:h-40 sm:w-40 rounded-full absolute -z-10" style={{'--progress': `${progress}%`, background: `conic-gradient(hsl(var(--primary)) calc(var(--progress)), hsl(var(--secondary)) 0)`}}/>
-             <span className="text-4xl sm:text-5xl font-bold font-mono">{formatTime(secondsLeft)}</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <Button onClick={toggleTimer} size="lg" className="w-28 sm:w-32">
-            {isActive ? <Pause className="mr-2" /> : <Play className="mr-2" />}
-            {isActive ? 'Pause' : 'Start'}
-          </Button>
-          <Button onClick={resetTimer} variant="outline" size="icon">
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-     <Dialog open={isSettingsOpen} onOpenChange={(isOpen) => { if(!isOpen) setTempSettings(settings); setIsSettingsOpen(isOpen); }}>
-        <DialogContent
-          className="w-[90vw] max-w-md rounded-lg animate-slide-in-from-top-centered data-[state=closed]:animate-slide-out-to-bottom-centered"
-        >
-          <DialogHeader>
-            <DialogTitle>Pomodoro Settings</DialogTitle>
-          </DialogHeader>
+      <Card className="h-full flex flex-col">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Pomodoro Timer</CardTitle>
+          <Timer className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent className="flex-grow flex flex-col items-center justify-center space-y-4">
+          <Tabs value={mode} onValueChange={(value) => switchMode(value as TimerMode)} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 text-xs sm:text-sm">
+              <TabsTrigger value="work">Work ({settings.work}m)</TabsTrigger>
+              <TabsTrigger value="shortBreak">Break ({settings.shortBreak}m)</TabsTrigger>
+              <TabsTrigger value="longBreak">L-Break ({settings.longBreak}m)</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <div className="relative flex items-center justify-center">
+              <Progress value={progress} className="h-32 w-32 sm:h-40 sm:w-40 rounded-full absolute -z-10" style={{'--progress': `${progress}%`, background: `conic-gradient(hsl(var(--primary)) calc(var(--progress)), hsl(var(--secondary)) 0)`}}/>
+               <span className="text-4xl sm:text-5xl font-bold font-mono">{formatTime(secondsLeft)}</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Button onClick={toggleTimer} size="lg" className="w-28 sm:w-32">
+              {isActive ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+              {isActive ? 'Pause' : 'Start'}
+            </Button>
+            <Button onClick={resetTimer} variant="outline" size="icon">
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+      <Sheet open={isSettingsOpen} onOpenChange={(isOpen) => { if(!isOpen) setTempSettings(settings); setIsSettingsOpen(isOpen); }}>
+        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
+          <SheetHeader>
+            <SheetTitle>Pomodoro Settings</SheetTitle>
+          </SheetHeader>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="work-duration" className="text-right">
@@ -164,15 +162,15 @@ export function PomodoroTimer({
               />
             </div>
           </div>
-          <DialogFooter>
+          <SheetFooter>
             <Button variant="ghost" onClick={() => { setTempSettings(settings); setIsSettingsOpen(false); }}>Cancel</Button>
             <Button onClick={handleSaveSettings}>
-                <Save className="mr-2" />
+                <Save className="mr-2 h-4 w-4" />
                 Save Changes
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

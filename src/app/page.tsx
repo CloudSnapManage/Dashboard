@@ -310,7 +310,7 @@ export default function Home() {
 
       {/* Layout Settings Sheet */}
       <Sheet open={isLayoutSettingsOpen} onOpenChange={setIsLayoutSettingsOpen}>
-        <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
+        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Customize Layout</SheetTitle>
           </SheetHeader>
@@ -343,7 +343,7 @@ export default function Home() {
 
       {/* General Settings Sheet */}
       <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
-        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
+        <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Settings</SheetTitle>
           </SheetHeader>
@@ -406,9 +406,5 @@ export default function Home() {
           </div>
         </SheetContent>
       </Sheet>
-
     </div>
   );
-
-    
-

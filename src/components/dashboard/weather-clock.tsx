@@ -1,19 +1,17 @@
 'use client';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Sun, Wind, Droplets, Battery, Loader2, LocateFixed } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Sun, Wind, Droplets, Battery, Loader2, LocateFixed, Edit } from 'lucide-react';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
-import { getWeatherData } from '@/app/actions';
+import { useState, useEffect, useTransition } from 'react';
+import { getWeatherDataByCoords, getWeatherDataByCity } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '../ui/dialog';
+import { Input } from '../ui/input';
+import useLocalStorage from '@/hooks/use-local-storage';
+
 
 type WeatherData = {
     city: string;
@@ -28,52 +26,80 @@ export function WeatherClock() {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
+  const [customLocation, setCustomLocation] = useLocalStorage<string | null>('dashboard-custom-location', null);
+  const [locationInput, setLocationInput] = useState('');
 
-  const fetchWeather = (lat: number, lon: number) => {
-    setLoading(true);
+
+  const fetchWeather = (city: string) => {
     setError(null);
-    getWeatherData(lat, lon).then(result => {
+    startTransition(async () => {
+        const result = await getWeatherDataByCity(city);
         if (result.success && result.data) {
             setWeatherData(result.data);
+            setError(null);
         } else {
             setError(result.error || 'Failed to fetch weather.');
             toast({ variant: 'destructive', title: 'Weather Error', description: result.error });
         }
-        setLoading(false);
+    });
+  };
+  
+  const fetchWeatherByCoords = (lat: number, lon: number) => {
+    setError(null);
+     startTransition(async () => {
+        const result = await getWeatherDataByCoords(lat, lon);
+        if (result.success && result.data) {
+            setWeatherData(result.data);
+             setError(null);
+        } else {
+            setError(result.error || 'Failed to fetch weather.');
+            toast({ variant: 'destructive', title: 'Weather Error', description: result.error });
+        }
+    });
+  }
+
+  const requestLocationAccess = () => {
+    setError(null);
+    startTransition(() => {
+        if ('geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
+            },
+            (err) => {
+              setError('Location access denied. Set a location manually or enable it in your browser settings.');
+              toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location.'});
+            }
+          );
+        } else {
+            setError('Geolocation is not supported by your browser.');
+            toast({ variant: 'destructive', title: 'Compatibility Error', description: 'Geolocation not supported.'});
+        }
     });
   };
 
-  const requestLocation = () => {
-    setError(null);
-    setLoading(true);
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          fetchWeather(position.coords.latitude, position.coords.longitude);
-        },
-        (err) => {
-          setError('Location access denied. Please enable it in your browser settings.');
-          setLoading(false);
-          toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location.'});
-        }
-      );
-    } else {
-        setError('Geolocation is not supported by your browser.');
-        setLoading(false);
-        toast({ variant: 'destructive', title: 'Compatibility Error', description: 'Geolocation not supported.'});
+  const handleLocationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (locationInput.trim()) {
+      setCustomLocation(locationInput.trim());
+      fetchWeather(locationInput.trim());
+      setIsLocationModalOpen(false);
     }
-  };
+  }
 
 
   useEffect(() => {
-    requestLocation();
+    if (customLocation) {
+        fetchWeather(customLocation);
+    } else {
+        requestLocationAccess();
+    }
     
-    const timerId = setInterval(() => {
-      setTime(new Date());
-    }, 1000);
+    const timerId = setInterval(() => setTime(new Date()), 1000);
 
     const updateBatteryStatus = (battery: any) => {
         setBatteryLevel(Math.round(battery.level * 100));
@@ -84,27 +110,25 @@ export function WeatherClock() {
         updateBatteryStatus(battery);
         battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
       }).catch((err: Error) => {
-        console.error("Could not get battery status:", err);
+        console.error("Permission for Battery Status API was denied:", err);
       });
     }
-
 
     return () => {
         clearInterval(timerId)
         if ('getBattery' in navigator) {
             (navigator as any).getBattery().then((battery: any) => {
                 battery.removeEventListener('levelchange', () => updateBatteryStatus(battery));
-            }).catch((err: Error) => {
-              // No need to log again on cleanup
-            });
+            }).catch((err: Error) => {});
         }
     };
-  }, []);
+  }, [customLocation]);
   
-  // Render clock only on the client-side after mount
   useEffect(() => {
     setTime(new Date());
   }, []);
+
+  const loading = isPending;
 
   return (
     <Card className="h-full flex flex-col relative overflow-hidden">
@@ -114,7 +138,7 @@ export function WeatherClock() {
                 <span>{batteryLevel}%</span>
             </div>
         )}
-      {weatherData && (
+      {weatherData && !error && (
         <Image
             src={`https://openweathermap.org/img/wn/${weatherData.icon}@4x.png`}
             alt={weatherData.condition}
@@ -127,11 +151,26 @@ export function WeatherClock() {
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
       <div className="relative z-20 flex flex-col h-full text-center">
         <CardHeader>
-          {loading ? (
-             <Skeleton className="h-8 w-1/2 mx-auto" />
-          ) : (
-            <CardTitle className="text-2xl">{weatherData?.city || 'Weather'}</CardTitle>
-          )}
+          <div className="flex justify-center items-center gap-2">
+            {loading ? (
+              <Skeleton className="h-8 w-1/2 mx-auto" />
+            ) : (
+              <CardTitle
+                className="text-2xl cursor-pointer hover:text-primary transition-colors"
+                onClick={() => {
+                  setLocationInput(weatherData?.city || '');
+                  setIsLocationModalOpen(true)
+                }}
+              >
+                {weatherData?.city || 'Weather'}
+              </CardTitle>
+            )}
+            {!loading && (
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsLocationModalOpen(true)}>
+                  <Edit className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
           {loading ? (
              <Skeleton className="h-6 w-1/3 mx-auto" />
           ) : (
@@ -140,23 +179,19 @@ export function WeatherClock() {
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div className="text-7xl font-bold font-headline tracking-tighter">
-                {time ? time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '00:00:00'}
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : <Skeleton className="w-64 h-20" />}
             </div>
             <p className="text-lg text-muted-foreground">
-                {time ? time.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                }) : <>&nbsp;</>}
+                {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
             </p>
         </CardContent>
          <CardContent className="flex-grow-0 flex flex-col justify-end">
             {error && !loading && (
-                <div className="flex flex-col items-center justify-center h-full gap-4">
+                <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
                     <p className="text-destructive text-center">{error}</p>
-                    <Button onClick={requestLocation} variant="outline">
+                    <Button onClick={requestLocationAccess} variant="outline">
                         <LocateFixed className="mr-2" />
-                        Try Again
+                        Use My Location
                     </Button>
                 </div>
             )}
@@ -183,6 +218,30 @@ export function WeatherClock() {
             )}
         </CardContent>
       </div>
+
+       <Dialog open={isLocationModalOpen} onOpenChange={setIsLocationModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Location</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleLocationSubmit} className="grid gap-4 py-4">
+            <Input
+              placeholder="Enter city name..."
+              value={locationInput}
+              onChange={(e) => setLocationInput(e.target.value)}
+              className="col-span-3"
+            />
+             <Button type="submit" disabled={isPending}>
+                {isPending ? 'Saving...' : 'Save Location'}
+            </Button>
+          </form>
+           <DialogFooter>
+             <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+             </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

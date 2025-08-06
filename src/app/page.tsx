@@ -4,7 +4,6 @@
 import { useState, TouchEvent, useEffect, useRef } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
-import { DailyQuote } from "@/components/dashboard/daily-quote";
 import { PomodoroTimer } from "@/components/dashboard/pomodoro-timer";
 import { QuickNotes } from "@/components/dashboard/quick-notes";
 import { TodoList } from "@/components/dashboard/todo-list";
@@ -23,7 +22,6 @@ const componentMap = {
   PomodoroTimer: { name: 'Pomodoro Timer', Component: PomodoroTimer },
   TodoList: { name: 'To-Do List', Component: TodoList },
   QuickNotes: { name: 'Quick Notes', Component: QuickNotes },
-  DailyQuote: { name: 'Daily Quote', Component: DailyQuote },
   CalendarWidget: { name: 'Calendar', Component: CalendarWidget },
 };
 
@@ -34,7 +32,6 @@ const defaultWidgets: WidgetKey[] = [
   'PomodoroTimer',
   'TodoList',
   'QuickNotes',
-  'DailyQuote',
   'CalendarWidget',
 ];
 
@@ -124,10 +121,10 @@ export default function Home() {
   }
 
   const handleTouchStart = (e: TouchEvent) => {
-    setTouchStart({
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY
-    });
+    const touch = e.touches[0];
+     if (touch) {
+      setTouchStart({ x: touch.clientX, y: touch.clientY });
+    }
   };
 
   const handleTouchEnd = (e: TouchEvent) => {
@@ -149,6 +146,11 @@ export default function Home() {
     // Swipe Down: Open Layout Settings
     if (deltaY > 50 && Math.abs(deltaX) < 50) {
         setIsLayoutSettingsOpen(true);
+    }
+
+    // Swipe Left to Right: Open General Settings
+    if (deltaX > 50 && Math.abs(deltaY) < 50) {
+        setIsGeneralSettingsOpen(true);
     }
     
     setTouchStart(null);

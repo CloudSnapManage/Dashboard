@@ -2,10 +2,10 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sun, Wind, Droplets, LocateFixed, Edit, Battery } from 'lucide-react';
+import { Sun, Wind, Droplets, LocateFixed, Edit, Battery, RefreshCw } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect, useTransition } from 'react';
-import { getWeatherDataByCoords, getWeatherDataByCity } from '@/app/actions';
+import { getWeatherDataByCoords, getWeatherDataByCity, fetchDailyQuote } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '../ui/button';
@@ -21,6 +21,11 @@ type WeatherData = {
     humidity: number;
     windSpeed: number;
     icon: string;
+};
+
+type Quote = {
+  quote: string;
+  author: string;
 };
 
 interface WeatherClockProps {
@@ -41,9 +46,31 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   const [locationInput, setLocationInput] = useState('');
   const [timeShadow, setTimeShadow] = useState('');
   const [isClient, setIsClient] = useState(false);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [isQuotePending, startQuoteTransition] = useTransition();
+
+  const handleFetchQuote = () => {
+    startQuoteTransition(async () => {
+      const result = await fetchDailyQuote('inspiration');
+      if (result.success && result.data) {
+        setQuote(result.data);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: result.error,
+        });
+        if (!quote) {
+            setQuote({ quote: 'The best way to predict the future is to create it.', author: 'Peter Drucker' });
+        }
+      }
+    });
+  };
 
   useEffect(() => {
     setIsClient(true);
+    handleFetchQuote();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchWeather = (city: string) => {
@@ -245,10 +272,26 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                 className="text-6xl sm:text-7xl md:text-8xl font-bold font-headline tracking-tighter"
                 style={{ textShadow: timeShadow }}
             >
-                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : <Skeleton className="w-64 h-20" />}
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : <Skeleton className="w-64 h-20" />}
             </div>
             <div className="text-base sm:text-lg lg:text-xl text-muted-foreground mt-2">
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
+            </div>
+             <div 
+              className="mt-4 text-sm sm:text-base text-center cursor-pointer px-4"
+              onClick={handleFetchQuote}
+            >
+              {quote && !isQuotePending ? (
+                <>
+                  <p>“{quote.quote}”</p>
+                  <p className="text-xs text-muted-foreground mt-1">— {quote.author}</p>
+                </>
+              ) : (
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-5/6 mx-auto" />
+                    <Skeleton className="h-3 w-1/3 mx-auto" />
+                </div>
+              )}
             </div>
         </CardContent>
          <CardContent className="flex-shrink-0 flex flex-col justify-end p-4 sm:p-6">

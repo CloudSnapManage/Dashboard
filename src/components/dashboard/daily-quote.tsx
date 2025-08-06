@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -38,6 +39,7 @@ export function DailyQuote() {
 
   useEffect(() => {
     handleFetchQuote();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

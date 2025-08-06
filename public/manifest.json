@@ -1,12 +1,12 @@
 {
   "name": "OPPO Dashboard",
   "short_name": "OPPO",
-  "description": "A self-hosted productivity dashboard for a focused mindset.",
+  "description": "A self-hosted productivity dashboard.",
   "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#3b82f6",
+  "display": "fullscreen",
   "orientation": "any",
+  "background_color": "#3b82f6",
+  "theme_color": "#3b82f6",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",

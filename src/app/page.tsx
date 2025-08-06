@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
 
 const componentMap = {
   WeatherClock: { name: 'Weather & Clock', Component: WeatherClock },
@@ -25,11 +26,16 @@ const componentMap = {
 
 type WidgetKey = keyof typeof componentMap;
 
-const defaultWidgets: WidgetKey[] = [
-  'WeatherClock',
-  'PomodoroTimer',
-  'Planner',
-  'DailyQuote',
+interface WidgetConfig {
+  id: WidgetKey;
+  enabled: boolean;
+}
+
+const defaultWidgetConfig: WidgetConfig[] = [
+  { id: 'WeatherClock', enabled: true },
+  { id: 'PomodoroTimer', enabled: true },
+  { id: 'Planner', enabled: true },
+  { id: 'DailyQuote', enabled: true },
 ];
 
 interface PomodoroSettings {
@@ -46,7 +52,7 @@ export default function Home() {
   const [isBackgroundSettingsOpen, setIsBackgroundSettingsOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
-  const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
+  const [widgetConfig, setWidgetConfig] = useLocalStorage<WidgetConfig[]>('dashboard-widget-config', defaultWidgetConfig);
   const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('dashboard-theme', 'light');
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -93,7 +99,25 @@ export default function Home() {
   useEffect(() => {
     setIsClient(true);
     setTempBgUrl(bgImageUrl);
-  }, [bgImageUrl]);
+
+    setWidgetConfig(prevConfig => {
+      const allKnownIds = Object.keys(componentMap);
+      const currentConfigIds = new Set(prevConfig.map(c => c.id));
+      
+      const newConfig = [...prevConfig];
+
+      // Add new widgets from default config if they don't exist
+      defaultWidgetConfig.forEach(defaultWidget => {
+        if (!currentConfigIds.has(defaultWidget.id)) {
+          newConfig.push(defaultWidget);
+        }
+      });
+      
+      // Filter out any widgets that are no longer in componentMap
+      return newConfig.filter(c => allKnownIds.includes(c.id));
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -119,26 +143,6 @@ export default function Home() {
       if (interval) clearInterval(interval);
     };
   }, [isPomodoroActive, pomodoroSecondsLeft, pomodoroMode, switchPomodoroMode]);
-
-
-  // This effect synchronizes the widgets in local storage with the available widgets in the code.
-  useEffect(() => {
-    setWidgets(prevWidgets => {
-      // Filter out any widgets that are no longer in componentMap.
-      const validWidgets = prevWidgets.filter(widgetKey => componentMap.hasOwnProperty(widgetKey));
-      
-      // Add any new default widgets that are not already present.
-      const currentWidgetSet = new Set(validWidgets);
-      const widgetsToAdd = defaultWidgets.filter(w => !currentWidgetSet.has(w));
-      
-      if (widgetsToAdd.length > 0) {
-        return [...validWidgets, ...widgetsToAdd];
-      }
-      
-      return validWidgets;
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const toggleTheme = () => {
     setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
@@ -218,15 +222,23 @@ export default function Home() {
   };
   
   const moveWidget = (index: number, direction: 'up' | 'down') => {
-    const newWidgets = [...widgets];
+    const newConfig = [...widgetConfig];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
 
-    if (targetIndex >= 0 && targetIndex < newWidgets.length) {
-      const temp = newWidgets[index];
-      newWidgets[index] = newWidgets[targetIndex];
-      newWidgets[targetIndex] = temp;
-      setWidgets(newWidgets);
+    if (targetIndex >= 0 && targetIndex < newConfig.length) {
+      const temp = newConfig[index];
+      newConfig[index] = newConfig[targetIndex];
+      newConfig[targetIndex] = temp;
+      setWidgetConfig(newConfig);
     }
+  };
+
+  const toggleWidget = (id: WidgetKey) => {
+    setWidgetConfig(prevConfig =>
+      prevConfig.map(widget =>
+        widget.id === id ? { ...widget, enabled: !widget.enabled } : widget
+      )
+    );
   };
 
   const handleBgImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -255,6 +267,8 @@ export default function Home() {
     setBgImageUrl(tempBgUrl);
     toast({ title: 'Background Updated', description: 'Your new background has been applied.' });
   };
+  
+  const enabledWidgets = widgetConfig.filter(w => w.enabled);
 
   if (!isClient) {
     return (
@@ -273,7 +287,8 @@ export default function Home() {
     >
       <Carousel className="w-full h-full">
         <CarouselContent>
-           {widgets.map((widgetKey) => {
+           {enabledWidgets.map((widget) => {
+              const widgetKey = widget.id;
               const WidgetInfo = componentMap[widgetKey];
               if (!WidgetInfo) return null; // Failsafe render
               const WidgetComponent = WidgetInfo.Component;
@@ -323,20 +338,24 @@ export default function Home() {
           </SheetHeader>
           <div className="flex-grow overflow-y-auto pr-4 py-4">
             <ul className="space-y-2">
-                {widgets.map((widgetKey, index) => {
-                    const WidgetInfo = componentMap[widgetKey];
+                {widgetConfig.map((widget, index) => {
+                    const WidgetInfo = componentMap[widget.id];
                     if (!WidgetInfo) return null;
                     return (
-                        <li key={widgetKey} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+                        <li key={widget.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                             <div className="flex items-center gap-4">
                                 <GripVertical className="h-5 w-5 text-muted-foreground" />
                                 <span className="font-medium">{WidgetInfo.name}</span>
                             </div>
                             <div className="flex items-center gap-1">
-                                 <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'up')} disabled={index === 0}>
+                                <Switch
+                                  checked={widget.enabled}
+                                  onCheckedChange={() => toggleWidget(widget.id)}
+                                />
+                                <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'up')} disabled={index === 0}>
                                     <ArrowUp className="h-4 w-4" />
                                 </Button>
-                                 <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'down')} disabled={index === widgets.length - 1}>
+                                <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'down')} disabled={index === widgetConfig.length - 1}>
                                     <ArrowDown className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -465,7 +484,5 @@ export default function Home() {
       </Sheet>
     </div>
   );
-
-    
 
     

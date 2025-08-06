@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, TouchEvent, useEffect } from 'react';
+import { useState, TouchEvent, useEffect, useRef } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { DailyQuote } from "@/components/dashboard/daily-quote";
@@ -39,6 +39,49 @@ export default function Home() {
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
+  
+  const tapCount = useRef(0);
+  const tapTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  const openFullscreen = () => {
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen().catch(err => console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`));
+    }
+  };
+
+  const closeFullscreen = () => {
+    if (document.exitFullscreen) {
+      document.exitFullscreen().catch(err => console.error(`Error attempting to exit full-screen mode: ${err.message} (${err.name})`));;
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      openFullscreen();
+    } else {
+      closeFullscreen();
+    }
+  };
+
+
+  const handleTap = () => {
+    tapCount.current += 1;
+
+    if (tapTimeout.current) {
+        clearTimeout(tapTimeout.current);
+    }
+
+    if (tapCount.current === 4) {
+        toggleFullscreen();
+        tapCount.current = 0;
+    } else {
+        tapTimeout.current = setTimeout(() => {
+            tapCount.current = 0;
+        }, 800); // Reset after 800ms
+    }
+  }
+
 
   const handleTouchStart = (e: TouchEvent) => {
     setTouchStart({
@@ -52,11 +95,20 @@ export default function Home() {
       return;
     }
 
+    const touchEndX = e.changedTouches[0].clientX;
     const touchEndY = e.changedTouches[0].clientY;
-    const deltaY = touchStart.y - touchEndY;
+    
+    const deltaX = touchEndX - touchStart.x;
+    const deltaY = touchEndY - touchStart.y;
+    
+    // Check if it's a tap (minimal movement)
+    if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
+      handleTap();
+    }
+
 
     // Swipe Down: Open Settings
-    if (deltaY < -50) {
+    if (deltaY > 50) {
         setIsSettingsOpen(true);
     }
 

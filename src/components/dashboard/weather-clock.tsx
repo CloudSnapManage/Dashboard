@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sun, Wind, Droplets, Loader2, LocateFixed, Edit } from 'lucide-react';
+import { Sun, Wind, Droplets, LocateFixed, Edit, Battery } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect, useTransition } from 'react';
 import { getWeatherDataByCoords, getWeatherDataByCity } from '@/app/actions';
@@ -26,6 +26,7 @@ type WeatherData = {
 export function WeatherClock() {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
+  const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
@@ -74,7 +75,7 @@ export function WeatherClock() {
             (err) => {
               console.error(`Geolocation error: ${err.message}`);
               setError('Could not get location. Please set one manually.');
-              toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location.'});
+              toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location. Please set it manually or grant permission.'});
             }
           );
         } else {
@@ -107,6 +108,19 @@ export function WeatherClock() {
       }
     }, 1000);
 
+    const updateBatteryStatus = (battery: any) => {
+        setBatteryLevel(Math.round(battery.level * 100));
+    };
+
+    if ('getBattery' in navigator) {
+        (navigator as any).getBattery().then((battery: any) => {
+            updateBatteryStatus(battery);
+            battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
+        }).catch((err: any) => {
+            console.error("Battery status API error:", err);
+        });
+    }
+
     return () => {
         clearInterval(timerId);
     };
@@ -120,6 +134,12 @@ export function WeatherClock() {
 
   return (
     <Card className="h-full flex flex-col relative overflow-hidden">
+      {batteryLevel !== null && (
+        <div className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full">
+            <Battery className="h-4 w-4" />
+            <span>{batteryLevel}%</span>
+        </div>
+      )}
       {weatherData && !error && (
         <Image
             src={`https://openweathermap.org/img/wn/${weatherData.icon}@4x.png`}
@@ -171,10 +191,16 @@ export function WeatherClock() {
             {error && !loading && (
                 <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
                     <p className="text-destructive text-center">{error}</p>
-                    <Button onClick={() => setIsLocationModalOpen(true)} variant="outline">
-                        <Edit className="mr-2" />
-                        Set Location Manually
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button onClick={requestLocationAccess} variant="outline">
+                            <LocateFixed className="mr-2" />
+                            Retry
+                        </Button>
+                        <Button onClick={() => setIsLocationModalOpen(true)} variant="secondary">
+                            <Edit className="mr-2" />
+                            Set Manually
+                        </Button>
+                    </div>
                 </div>
             )}
             {!error && (

@@ -70,6 +70,12 @@ export default function Home() {
     }
   }, [theme]);
 
+  // Filter out any widgets that are no longer in componentMap
+  useEffect(() => {
+    setWidgets(prevWidgets => prevWidgets.filter(widgetKey => componentMap.hasOwnProperty(widgetKey)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const toggleTheme = () => {
     setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
   };
@@ -140,7 +146,8 @@ export default function Home() {
     
     // Check if it's a tap (minimal movement)
     if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
-      handleTap();
+      // Tap logic is now handled by onClick/handleTap for consistency
+      return;
     }
 
     // Swipe Down: Open Layout Settings
@@ -150,7 +157,7 @@ export default function Home() {
 
     // Swipe Left to Right: Open General Settings
     if (deltaX > 50 && Math.abs(deltaY) < 50) {
-        setIsGeneralSettingsOpen(true);
+        // This gesture is no longer used for settings.
     }
     
     setTouchStart(null);
@@ -196,7 +203,11 @@ export default function Home() {
   };
 
   if (!isClient) {
-    return null; // or a loading spinner
+    return (
+       <div className="w-full h-screen bg-background flex items-center justify-center">
+         <div className="animate-pulse text-muted-foreground">Loading Dashboard...</div>
+       </div>
+    );
   }
 
   return (
@@ -209,7 +220,10 @@ export default function Home() {
       <Carousel className="w-full h-full">
         <CarouselContent>
            {widgets.map((widgetKey) => {
-              const WidgetComponent = componentMap[widgetKey].Component;
+              const WidgetInfo = componentMap[widgetKey];
+              if (!WidgetInfo) return null; // Failsafe render
+              const WidgetComponent = WidgetInfo.Component;
+
               const props: any = {};
               if (widgetKey === 'PomodoroTimer') {
                 props.isSettingsOpen = isPomodoroSettingsOpen;
@@ -240,22 +254,26 @@ export default function Home() {
           </SheetHeader>
           <div className="flex-grow overflow-y-auto pr-4">
             <ul className="space-y-2">
-                {widgets.map((widgetKey, index) => (
-                    <li key={widgetKey} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
-                        <div className="flex items-center gap-4">
-                            <GripVertical className="h-5 w-5 text-muted-foreground" />
-                            <span className="font-medium">{componentMap[widgetKey].name}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                             <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'up')} disabled={index === 0}>
-                                <ArrowUp className="h-4 w-4" />
-                            </Button>
-                             <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'down')} disabled={index === widgets.length - 1}>
-                                <ArrowDown className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </li>
-                ))}
+                {widgets.map((widgetKey, index) => {
+                    const WidgetInfo = componentMap[widgetKey];
+                    if (!WidgetInfo) return null;
+                    return (
+                        <li key={widgetKey} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
+                            <div className="flex items-center gap-4">
+                                <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                <span className="font-medium">{WidgetInfo.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                 <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'up')} disabled={index === 0}>
+                                    <ArrowUp className="h-4 w-4" />
+                                </Button>
+                                 <Button variant="ghost" size="icon" onClick={() => moveWidget(index, 'down')} disabled={index === widgets.length - 1}>
+                                    <ArrowDown className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </li>
+                    )
+                })}
             </ul>
           </div>
         </SheetContent>
@@ -325,4 +343,5 @@ export default function Home() {
 
     </div>
   );
-}
+
+    

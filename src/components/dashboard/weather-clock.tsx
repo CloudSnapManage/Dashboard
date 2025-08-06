@@ -40,7 +40,11 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   const [customLocation, setCustomLocation] = useLocalStorage<string | null>('dashboard-custom-location', null);
   const [locationInput, setLocationInput] = useState('');
   const [timeShadow, setTimeShadow] = useState('');
+  const [isClient, setIsClient] = useState(false);
 
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const fetchWeather = (city: string) => {
     setError(null);
@@ -153,6 +157,24 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   
   const loading = isPending;
 
+  if (!isClient) {
+    return (
+        <Card className="h-full flex flex-col relative overflow-hidden text-foreground bg-transparent">
+            <div className="relative z-20 flex flex-col h-full text-center p-4 sm:p-6">
+                <Skeleton className="h-8 w-1/2 mx-auto" />
+                <div className="flex-grow flex flex-col justify-center items-center">
+                    <Skeleton className="w-64 h-20" />
+                    <Skeleton className="w-48 h-6 mt-2" />
+                </div>
+                 <div className="flex items-end justify-between">
+                    <Skeleton className="w-24 h-24" />
+                    <Skeleton className="w-16 h-16 rounded-full" />
+                </div>
+            </div>
+        </Card>
+    );
+  }
+
   return (
     <Card className="h-full flex flex-col relative overflow-hidden text-foreground bg-transparent">
       {bgImageUrl && (
@@ -174,8 +196,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
         <Image
             src="https://placehold.co/1080x1920.png"
             alt={weatherData.condition}
-            layout="fill"
-            objectFit="cover"
+            fill
             className="absolute inset-0 z-0 opacity-30 blur-sm"
             data-ai-hint={`${weatherData.condition} weather`}
             priority
@@ -183,7 +204,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
       <div className="relative z-20 flex flex-col h-full text-center">
-        <CardHeader className="pt-4 px-4 sm:pt-6 sm:px-6">
+        <CardHeader className="pt-4 px-4 sm:pt-6 sm:px-6 flex-shrink-0">
            {batteryLevel !== null && (
             <button 
                 onClick={onSettingsClick} 
@@ -193,7 +214,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                 <span>{batteryLevel}%</span>
             </button>
           )}
-          <div className="flex justify-center items-center gap-2 pt-12">
+          <div className="flex justify-center items-center gap-2 pt-8 sm:pt-12">
             {loading ? (
               <Skeleton className="h-8 w-1/2 mx-auto" />
             ) : (
@@ -219,7 +240,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
              <div className="text-base sm:text-lg lg:text-xl text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
-        <CardContent className="flex-grow flex flex-col justify-center items-center p-4 sm:p-6">
+        <CardContent className="flex-grow flex flex-col justify-center items-center p-2 sm:p-4">
             <div 
                 className="text-6xl sm:text-7xl md:text-8xl font-bold font-headline tracking-tighter"
                 style={{ textShadow: timeShadow }}
@@ -230,7 +251,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
             </div>
         </CardContent>
-         <CardContent className="flex-grow-0 flex flex-col justify-end p-4 sm:p-6">
+         <CardContent className="flex-shrink-0 flex flex-col justify-end p-4 sm:p-6">
             {error && !loading && (
                 <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
                     <p className="text-destructive text-center">{error}</p>
@@ -253,7 +274,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                     {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl lg:text-8xl font-bold font-headline">{weatherData?.temperature}</span> }
                     {!loading && <span className="text-xl sm:text-2xl lg:text-3xl font-medium mt-1">°C</span>}
                 </div>
-                {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt="" /> }
+                {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt={weatherData.condition} /> }
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm sm:text-base mt-4">
                 <div className="flex items-center justify-center gap-2">

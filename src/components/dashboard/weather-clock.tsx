@@ -231,22 +231,22 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
       <div className="relative z-20 flex flex-col h-full text-center">
-        <CardHeader className="pt-4 px-4 sm:pt-6 sm:px-6 flex-shrink-0">
+        <CardHeader className="p-2 sm:p-3 flex-shrink-0">
            {batteryLevel !== null && (
             <button 
                 onClick={onSettingsClick} 
-                className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full cursor-pointer hover:bg-background/70 transition-colors"
+                className="absolute top-2 left-2 z-30 flex items-center gap-2 text-xs font-medium text-foreground bg-background/50 backdrop-blur-sm px-2 py-1 rounded-full cursor-pointer hover:bg-background/70 transition-colors"
             >
-                <Battery className="h-4 w-4" />
+                <Battery className="h-3 w-3" />
                 <span>{batteryLevel}%</span>
             </button>
           )}
-          <div className="flex justify-center items-center gap-2 pt-8 sm:pt-12">
+          <div className="flex justify-center items-center gap-2">
             {loading ? (
-              <Skeleton className="h-8 w-1/2 mx-auto" />
+              <Skeleton className="h-6 w-3/5 mx-auto" />
             ) : (
               <CardTitle
-                className="text-2xl sm:text-3xl lg:text-4xl cursor-pointer hover:text-primary transition-colors"
+                className="text-lg sm:text-xl font-semibold cursor-pointer hover:text-primary transition-colors"
                 onClick={() => {
                   setLocationInput(weatherData?.city || '');
                   setIsLocationModalOpen(true)
@@ -256,15 +256,15 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
               </CardTitle>
             )}
             {!loading && (
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsLocationModalOpen(true)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsLocationModalOpen(true)}>
                   <Edit className="h-4 w-4" />
               </Button>
             )}
           </div>
           {loading ? (
-             <Skeleton className="h-6 w-1/3 mx-auto" />
+             <Skeleton className="h-5 w-2/5 mx-auto" />
           ) : (
-             <div className="text-base sm:text-lg text-muted-foreground">{weatherData?.condition}</div>
+             <div className="text-sm text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
         
@@ -380,3 +380,5 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
     </Card>
   );
 }
+
+    

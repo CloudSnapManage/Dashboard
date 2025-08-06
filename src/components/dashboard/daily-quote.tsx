@@ -1,12 +1,11 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { fetchDailyQuote } from '@/app/actions';
 import { RefreshCw, Quote as QuoteIcon } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type Quote = {
@@ -17,25 +16,34 @@ type Quote = {
 export function DailyQuote() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [isPending, startTransition] = useTransition();
-  const { toast } = useToast();
 
-  const handleFetchQuote = () => {
+  const getOfflineQuote = useCallback(async () => {
+    try {
+      const response = await fetch('/quotes_offline.json');
+      if (!response.ok) {
+        throw new Error('Offline quotes not available');
+      }
+      const quotes: Quote[] = await response.json();
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      setQuote(randomQuote);
+    } catch (error) {
+      console.error("Failed to load offline quote:", error);
+      // Final fallback in case public/quotes_offline.json is missing or invalid
+      setQuote({ quote: 'The best way to predict the future is to create it.', author: 'Peter Drucker' });
+    }
+  }, []);
+
+  const handleFetchQuote = useCallback(() => {
     startTransition(async () => {
       const result = await fetchDailyQuote('inspiration');
       if (result.success && result.data) {
         setQuote(result.data);
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: result.error,
-        });
-        if (!quote) {
-            setQuote({ quote: 'The best way to predict the future is to create it.', author: 'Peter Drucker' });
-        }
+        console.error("Failed to fetch daily quote, using offline fallback.", result.error);
+        await getOfflineQuote();
       }
     });
-  };
+  }, [getOfflineQuote]);
 
   useEffect(() => {
     handleFetchQuote();
@@ -81,3 +89,5 @@ export function DailyQuote() {
     </Card>
   );
 }
+
+    

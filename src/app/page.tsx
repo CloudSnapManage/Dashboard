@@ -7,6 +7,7 @@ import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { PomodoroTimer, TimerMode } from "@/components/dashboard/pomodoro-timer";
 import { QuickNotes } from "@/components/dashboard/quick-notes";
 import { TodoList } from "@/components/dashboard/todo-list";
+import { DailyQuote } from '@/components/dashboard/daily-quote';
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ const componentMap = {
   TodoList: { name: 'To-Do List', Component: TodoList },
   QuickNotes: { name: 'Quick Notes', Component: QuickNotes },
   CalendarWidget: { name: 'Calendar', Component: CalendarWidget },
+  DailyQuote: { name: 'Daily Quote', Component: DailyQuote },
 };
 
 type WidgetKey = keyof typeof componentMap;
@@ -33,6 +35,7 @@ const defaultWidgets: WidgetKey[] = [
   'TodoList',
   'QuickNotes',
   'CalendarWidget',
+  'DailyQuote',
 ];
 
 interface PomodoroSettings {
@@ -299,8 +302,10 @@ export default function Home() {
 
               return (
                 <CarouselItem key={widgetKey}>
-                  <div className="h-screen w-full p-4 sm:p-6 md:p-8">
-                    <WidgetComponent {...props} />
+                  <div className="h-screen w-full p-4 sm:p-6 md:p-8 flex items-center justify-center">
+                    <div className="w-full h-full max-w-2xl">
+                      <WidgetComponent {...props} />
+                    </div>
                   </div>
                 </CarouselItem>
               );
@@ -405,3 +410,5 @@ export default function Home() {
 
     </div>
   );
+
+    

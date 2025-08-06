@@ -7,23 +7,70 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Sun, Wind, Droplets, Battery } from 'lucide-react';
+import { Sun, Wind, Droplets, Battery, Loader2, LocateFixed } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import { getWeatherData } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '../ui/button';
+
+type WeatherData = {
+    city: string;
+    temperature: number;
+    condition: string;
+    humidity: number;
+    windSpeed: number;
+    icon: string;
+};
 
 export function WeatherClock() {
-  // Placeholder data - replace with API call
-  const weatherData = {
-    city: 'Cyber City',
-    temperature: 28,
-    condition: 'Partly Cloudy',
-    humidity: 65,
-    windSpeed: 12,
-  };
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
+
+  const fetchWeather = (lat: number, lon: number) => {
+    setLoading(true);
+    setError(null);
+    getWeatherData(lat, lon).then(result => {
+        if (result.success && result.data) {
+            setWeatherData(result.data);
+        } else {
+            setError(result.error || 'Failed to fetch weather.');
+            toast({ variant: 'destructive', title: 'Weather Error', description: result.error });
+        }
+        setLoading(false);
+    });
+  };
+
+  const requestLocation = () => {
+    setError(null);
+    setLoading(true);
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          fetchWeather(position.coords.latitude, position.coords.longitude);
+        },
+        (err) => {
+          setError('Location access denied. Please enable it in your browser settings.');
+          setLoading(false);
+          toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location.'});
+        }
+      );
+    } else {
+        setError('Geolocation is not supported by your browser.');
+        setLoading(false);
+        toast({ variant: 'destructive', title: 'Compatibility Error', description: 'Geolocation not supported.'});
+    }
+  };
+
 
   useEffect(() => {
+    requestLocation();
+    
     const timerId = setInterval(() => {
       setTime(new Date());
     }, 1000);
@@ -67,23 +114,33 @@ export function WeatherClock() {
                 <span>{batteryLevel}%</span>
             </div>
         )}
-      <Image
-        src="https://placehold.co/600x400.png"
-        alt="Weather background"
-        layout="fill"
-        objectFit="cover"
-        className="absolute inset-0 z-0 opacity-20"
-        data-ai-hint="sky clouds"
-      />
+      {weatherData && (
+        <Image
+            src={`https://openweathermap.org/img/wn/${weatherData.icon}@4x.png`}
+            alt={weatherData.condition}
+            layout="fill"
+            objectFit="cover"
+            className="absolute inset-0 z-0 opacity-20"
+            data-ai-hint="weather condition image"
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
       <div className="relative z-20 flex flex-col h-full text-center">
         <CardHeader>
-          <CardTitle className="text-2xl">{weatherData.city}</CardTitle>
-          <CardDescription className="text-base">{weatherData.condition}</CardDescription>
+          {loading ? (
+             <Skeleton className="h-8 w-1/2 mx-auto" />
+          ) : (
+            <CardTitle className="text-2xl">{weatherData?.city || 'Weather'}</CardTitle>
+          )}
+          {loading ? (
+             <Skeleton className="h-6 w-1/3 mx-auto" />
+          ) : (
+             <CardDescription className="text-base">{weatherData?.condition}</CardDescription>
+          )}
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div className="text-7xl font-bold font-headline tracking-tighter">
-                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '00:00:00'}
+                {time ? time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '00:00:00'}
             </div>
             <p className="text-lg text-muted-foreground">
                 {time ? time.toLocaleDateString([], {
@@ -93,24 +150,37 @@ export function WeatherClock() {
                 }) : <>&nbsp;</>}
             </p>
         </CardContent>
-        <CardContent className="flex-grow-0 flex flex-col justify-end">
+         <CardContent className="flex-grow-0 flex flex-col justify-end">
+            {error && !loading && (
+                <div className="flex flex-col items-center justify-center h-full gap-4">
+                    <p className="text-destructive text-center">{error}</p>
+                    <Button onClick={requestLocation} variant="outline">
+                        <LocateFixed className="mr-2" />
+                        Try Again
+                    </Button>
+                </div>
+            )}
+            {!error && (
+            <>
             <div className="flex items-end justify-between">
                 <div className="flex items-start">
-                    <span className="text-7xl font-bold font-headline">{weatherData.temperature}</span>
-                    <span className="text-2xl font-medium mt-1">°C</span>
+                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
+                    {!loading && <span className="text-2xl font-medium mt-1">°C</span>}
                 </div>
-                <Sun className="h-16 w-16 text-yellow-400" />
+                {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : <Sun className="h-16 w-16 text-yellow-400" /> }
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm mt-4">
                 <div className="flex items-center justify-center gap-2">
                     <Droplets className="h-4 w-4 text-muted-foreground" />
-                    <span>Humidity: {weatherData.humidity}%</span>
+                    {loading ? <Skeleton className="w-20 h-5" /> : <span>Humidity: {weatherData?.humidity}%</span>}
                 </div>
                 <div className="flex items-center justify-center gap-2">
                     <Wind className="h-4 w-4 text-muted-foreground" />
-                    <span>Wind: {weatherData.windSpeed} km/h</span>
+                    {loading ? <Skeleton className="w-24 h-5" /> : <span>Wind: {weatherData?.windSpeed} km/h</span>}
                 </div>
             </div>
+            </>
+            )}
         </CardContent>
       </div>
     </Card>

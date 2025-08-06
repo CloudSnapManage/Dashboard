@@ -20,10 +20,11 @@ export function WeatherClock() {
     humidity: 65,
     windSpeed: 12,
   };
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
 
   useEffect(() => {
+    setTime(new Date());
     const timerId = setInterval(() => {
       setTime(new Date());
     }, 1000);
@@ -74,14 +75,14 @@ export function WeatherClock() {
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div className="text-7xl font-bold font-headline tracking-tighter">
-                {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '00:00:00'}
             </div>
             <p className="text-lg text-muted-foreground">
-                {time.toLocaleDateString([], {
+                {time ? time.toLocaleDateString([], {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric',
-                })}
+                }) : <>&nbsp;</>}
             </p>
         </CardContent>
         <CardContent className="flex-grow-0 flex flex-col justify-end">

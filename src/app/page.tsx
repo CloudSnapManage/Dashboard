@@ -37,17 +37,8 @@ const defaultWidgets: WidgetKey[] = [
 
 export default function Home() {
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
-
-  useEffect(() => {
-    const onFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-  }, []);
 
   const handleTouchStart = (e: TouchEvent) => {
     setTouchStart({
@@ -64,21 +55,10 @@ export default function Home() {
     const touchEndY = e.changedTouches[0].clientY;
     const deltaY = touchStart.y - touchEndY;
 
-    // Swipe Up: Toggle Fullscreen
-    if (deltaY > 50) {
-        if (isFullscreen) {
-            if (document.exitFullscreen) document.exitFullscreen().catch(console.error);
-        } else {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) elem.requestFullscreen().catch(console.error);
-        }
-    }
-
     // Swipe Down: Open Settings
     if (deltaY < -50) {
         setIsSettingsOpen(true);
     }
-
 
     setTouchStart(null);
   };

@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Sun, Wind, Droplets } from 'lucide-react';
+import { Sun, Wind, Droplets, Battery } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 
@@ -21,16 +21,43 @@ export function WeatherClock() {
     windSpeed: 12,
   };
   const [time, setTime] = useState(new Date());
+  const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
 
   useEffect(() => {
     const timerId = setInterval(() => {
       setTime(new Date());
     }, 1000);
-    return () => clearInterval(timerId);
+
+    const updateBatteryStatus = (battery: any) => {
+        setBatteryLevel(Math.round(battery.level * 100));
+    };
+
+    if ('getBattery' in navigator) {
+      (navigator as any).getBattery().then((battery: any) => {
+        updateBatteryStatus(battery);
+        battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
+      });
+    }
+
+
+    return () => {
+        clearInterval(timerId)
+        if ('getBattery' in navigator) {
+            (navigator as any).getBattery().then((battery: any) => {
+                battery.removeEventListener('levelchange', () => updateBatteryStatus(battery));
+            });
+        }
+    };
   }, []);
 
   return (
     <Card className="h-full flex flex-col relative overflow-hidden">
+        {batteryLevel !== null && (
+            <div className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium bg-background/50 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                <Battery className="h-4 w-4" />
+                <span>{batteryLevel}%</span>
+            </div>
+        )}
       <Image
         src="https://placehold.co/600x400.png"
         alt="Weather background"

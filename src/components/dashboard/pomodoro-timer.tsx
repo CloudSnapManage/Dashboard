@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Timer, Play, Pause, RotateCcw, X, Save } from 'lucide-react';
+import { Timer, Play, Pause, RotateCcw, Save } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -133,8 +133,8 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
       </CardContent>
     </Card>
      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-        <DialogContent 
-            className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-top-[48%]"
+        <DialogContent
+          className="w-[90vw] max-w-md rounded-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:animate-slide-out-to-bottom-centered data-[state=open]:animate-slide-in-from-top-centered"
         >
           <DialogHeader>
             <DialogTitle>Pomodoro Settings</DialogTitle>
@@ -189,4 +189,3 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
     </>
   );
 }
-

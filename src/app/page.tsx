@@ -133,8 +133,8 @@ export default function Home() {
         setIsLayoutSettingsOpen(true);
     }
     
-    // Swipe Right: Open General Settings
-    if (deltaX < -50 && Math.abs(deltaY) < 50) {
+    // Swipe Right (Left to Right): Open General Settings
+    if (deltaX > 50 && Math.abs(deltaY) < 50) {
       setIsGeneralSettingsOpen(true);
     }
 
@@ -207,7 +207,7 @@ export default function Home() {
 
       {/* General Settings Sheet */}
       <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
-        <SheetContent side="right" className="w-[80vw] sm:w-[400px]">
+        <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Settings</SheetTitle>
           </SheetHeader>

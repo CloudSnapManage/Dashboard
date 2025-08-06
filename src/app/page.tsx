@@ -207,23 +207,23 @@ export default function Home() {
 
       {/* General Settings Sheet */}
       <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
-        <SheetContent side="right">
+        <SheetContent side="right" className="w-[80vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Settings</SheetTitle>
           </SheetHeader>
           <div className="py-4 grid grid-cols-2 gap-4">
-              <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={toggleTheme}>
-                  {theme === 'light' ? <Moon /> : <Sun />}
-                  <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
-              </Button>
-              <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={toggleFullscreen}>
-                  {isFullscreen ? <Minimize /> : <Maximize />}
-                  <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
-              </Button>
-               <Button variant="outline" className="flex flex-col h-24 gap-2" onClick={() => setIsPomodoroSettingsOpen(true)}>
-                  <SettingsIcon />
-                  <span>Pomodoro</span>
-              </Button>
+              <button onClick={toggleTheme} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
+                  {theme === 'light' ? <Moon className="h-8 w-8" /> : <Sun className="h-8 w-8" />}
+                  <span className="text-sm font-medium">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+              </button>
+              <button onClick={toggleFullscreen} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
+                  {isFullscreen ? <Minimize className="h-8 w-8" /> : <Maximize className="h-8 w-8" />}
+                  <span className="text-sm font-medium">{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+              </button>
+               <button onClick={() => { setIsGeneralSettingsOpen(false); setIsPomodoroSettingsOpen(true); }} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
+                  <SettingsIcon className="h-8 w-8" />
+                  <span className="text-sm font-medium">Pomodoro</span>
+              </button>
           </div>
         </SheetContent>
       </Sheet>

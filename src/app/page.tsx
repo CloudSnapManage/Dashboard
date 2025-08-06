@@ -121,9 +121,22 @@ export default function Home() {
   }, [isPomodoroActive, pomodoroSecondsLeft, pomodoroMode, switchPomodoroMode]);
 
 
-  // Filter out any widgets that are no longer in componentMap
+  // This effect synchronizes the widgets in local storage with the available widgets in the code.
   useEffect(() => {
-    setWidgets(prevWidgets => prevWidgets.filter(widgetKey => componentMap.hasOwnProperty(widgetKey)));
+    setWidgets(prevWidgets => {
+      // Filter out any widgets that are no longer in componentMap.
+      const validWidgets = prevWidgets.filter(widgetKey => componentMap.hasOwnProperty(widgetKey));
+      
+      // Add any new default widgets that are not already present.
+      const currentWidgetSet = new Set(validWidgets);
+      const widgetsToAdd = defaultWidgets.filter(w => !currentWidgetSet.has(w));
+      
+      if (widgetsToAdd.length > 0) {
+        return [...validWidgets, ...widgetsToAdd];
+      }
+      
+      return validWidgets;
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -452,5 +465,7 @@ export default function Home() {
       </Sheet>
     </div>
   );
+
+    
 
     

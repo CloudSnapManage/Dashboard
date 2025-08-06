@@ -45,6 +45,7 @@ export default function Home() {
   const [isGeneralSettingsOpen, setIsGeneralSettingsOpen] = useState(false);
   const [isPomodoroSettingsOpen, setIsPomodoroSettingsOpen] = useState(false);
   const [isBackgroundSettingsOpen, setIsBackgroundSettingsOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
   const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('dashboard-theme', 'light');
@@ -54,10 +55,15 @@ export default function Home() {
   const { toast } = useToast();
   const [bgImageUrl, setBgImageUrl] = useLocalStorage<string>('dashboard-bg-image', '');
   const [bgBlur, setBgBlur] = useLocalStorage<number>('dashboard-bg-blur', 4);
-  const [tempBgUrl, setTempBgUrl] = useState(bgImageUrl);
+  const [tempBgUrl, setTempBgUrl] = useState('');
 
   const tapCount = useRef(0);
   const tapTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+    setTempBgUrl(bgImageUrl);
+  }, [bgImageUrl]);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -187,6 +193,10 @@ export default function Home() {
     toast({ title: 'Background Updated', description: 'Your new background has been applied.' });
   };
 
+  if (!isClient) {
+    return null; // or a loading spinner
+  }
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -211,7 +221,7 @@ export default function Home() {
 
               return (
                 <CarouselItem key={widgetKey}>
-                  <div className="h-screen w-full p-4 sm:p-6">
+                  <div className="h-screen w-full p-4 sm:p-6 md:p-8">
                     <WidgetComponent {...props} />
                   </div>
                 </CarouselItem>
@@ -314,5 +324,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

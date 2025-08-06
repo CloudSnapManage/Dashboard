@@ -31,7 +31,7 @@ interface WeatherClockProps {
 
 export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: WeatherClockProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
-  const [time, setTime] = useState<Date | null>(new Date());
+  const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +51,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             setError(null);
         } else {
             setError(result.error || 'Failed to fetch weather.');
+            setWeatherData(null);
             toast({ variant: 'destructive', title: 'Weather Error', description: result.error });
         }
     });
@@ -66,6 +67,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
              setError(null);
         } else {
             setError(result.error || 'Failed to fetch weather.');
+            setWeatherData(null);
             toast({ variant: 'destructive', title: 'Weather Error', description: result.error });
         }
     });
@@ -139,6 +141,8 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
         console.warn("Error accessing battery status API:", err);
         setBatteryLevel(null);
       }
+    } else {
+        setBatteryLevel(null);
     }
 
     return () => {
@@ -150,7 +154,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   const loading = isPending;
 
   return (
-    <Card className="h-full flex flex-col relative overflow-hidden">
+    <Card className="h-full flex flex-col relative overflow-hidden text-foreground bg-transparent">
       {bgImageUrl && (
          <div 
             className="absolute inset-0 z-0 bg-cover bg-center transition-all duration-500"
@@ -160,22 +164,13 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             }}
           />
       )}
-       <div 
+      <div 
         className="absolute inset-0 z-10"
         style={{
           background: `radial-gradient(circle at center, transparent 40%, hsl(var(--background)) 90%)`,
         }}
       />
-      {batteryLevel !== null && (
-        <button 
-            onClick={onSettingsClick} 
-            className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full cursor-pointer hover:bg-background/70 transition-colors"
-        >
-            <Battery className="h-4 w-4" />
-            <span>{batteryLevel}%</span>
-        </button>
-      )}
-      {weatherData && !error && !bgImageUrl && (
+      {weatherData && !bgImageUrl && (
         <Image
             src="https://placehold.co/1080x1920.png"
             alt={weatherData.condition}
@@ -188,13 +183,22 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
       <div className="relative z-20 flex flex-col h-full text-center">
-        <CardHeader>
-          <div className="flex justify-center items-center gap-2">
+        <CardHeader className="pt-4 px-4 sm:pt-6 sm:px-6">
+           {batteryLevel !== null && (
+            <button 
+                onClick={onSettingsClick} 
+                className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full cursor-pointer hover:bg-background/70 transition-colors"
+            >
+                <Battery className="h-4 w-4" />
+                <span>{batteryLevel}%</span>
+            </button>
+          )}
+          <div className="flex justify-center items-center gap-2 pt-12">
             {loading ? (
               <Skeleton className="h-8 w-1/2 mx-auto" />
             ) : (
               <CardTitle
-                className="text-2xl sm:text-3xl cursor-pointer hover:text-primary transition-colors"
+                className="text-2xl sm:text-3xl lg:text-4xl cursor-pointer hover:text-primary transition-colors"
                 onClick={() => {
                   setLocationInput(weatherData?.city || '');
                   setIsLocationModalOpen(true)
@@ -212,21 +216,21 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
           {loading ? (
              <Skeleton className="h-6 w-1/3 mx-auto" />
           ) : (
-             <div className="text-base sm:text-lg text-muted-foreground">{weatherData?.condition}</div>
+             <div className="text-base sm:text-lg lg:text-xl text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
-        <CardContent className="flex-grow flex flex-col justify-center items-center">
+        <CardContent className="flex-grow flex flex-col justify-center items-center p-4 sm:p-6">
             <div 
-                className="text-6xl sm:text-7xl font-bold font-headline tracking-tighter"
+                className="text-6xl sm:text-7xl md:text-8xl font-bold font-headline tracking-tighter"
                 style={{ textShadow: timeShadow }}
             >
                 {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : <Skeleton className="w-64 h-20" />}
             </div>
-            <div className="text-base sm:text-lg text-muted-foreground">
+            <div className="text-base sm:text-lg lg:text-xl text-muted-foreground mt-2">
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
             </div>
         </CardContent>
-         <CardContent className="flex-grow-0 flex flex-col justify-end">
+         <CardContent className="flex-grow-0 flex flex-col justify-end p-4 sm:p-6">
             {error && !loading && (
                 <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
                     <p className="text-destructive text-center">{error}</p>
@@ -246,12 +250,12 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
             <>
             <div className="flex items-end justify-between">
                 <div className="flex items-start">
-                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl font-bold font-headline">{weatherData?.temperature}</span> }
-                    {!loading && <span className="text-xl sm:text-2xl font-medium mt-1">°C</span>}
+                    {loading ? <Skeleton className="w-24 h-24" /> : <span className="text-6xl sm:text-7xl lg:text-8xl font-bold font-headline">{weatherData?.temperature}</span> }
+                    {!loading && <span className="text-xl sm:text-2xl lg:text-3xl font-medium mt-1">°C</span>}
                 </div>
                 {loading ? <Skeleton className="w-16 h-16 rounded-full" /> : weatherData?.icon && <Image src={`https://openweathermap.org/img/wn/${weatherData.icon}@2x.png`} width={64} height={64} alt="" /> }
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm mt-4">
+            <div className="grid grid-cols-2 gap-4 text-sm sm:text-base mt-4">
                 <div className="flex items-center justify-center gap-2">
                     <Droplets className="h-4 w-4 text-muted-foreground" />
                     {loading ? <Skeleton className="w-20 h-5" /> : <span>Humidity: {weatherData?.humidity}%</span>}

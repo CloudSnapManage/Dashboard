@@ -25,9 +25,11 @@ type WeatherData = {
 
 interface WeatherClockProps {
   onSettingsClick?: () => void;
+  bgImageUrl?: string;
+  bgBlur?: number;
 }
 
-export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
+export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: WeatherClockProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
@@ -37,6 +39,7 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [customLocation, setCustomLocation] = useLocalStorage<string | null>('dashboard-custom-location', null);
   const [locationInput, setLocationInput] = useState('');
+  const [timeShadow, setTimeShadow] = useState('');
 
 
   const fetchWeather = (city: string) => {
@@ -108,7 +111,14 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
     
     const timerId = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        setTime(new Date());
+        const now = new Date();
+        setTime(now);
+
+        // Dynamic shadow effect
+        const angle = (now.getSeconds() + now.getMilliseconds() / 1000) * 6; // 360 / 60
+        const x = Math.cos(angle * Math.PI / 180) * 2;
+        const y = Math.sin(angle * Math.PI / 180) * 2;
+        setTimeShadow(`${x}px ${y}px 10px hsla(var(--foreground), 0.5)`);
       }
     }, 1000);
 
@@ -145,6 +155,21 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
 
   return (
     <Card className="h-full flex flex-col relative overflow-hidden">
+      {bgImageUrl && (
+         <div 
+            className="absolute inset-0 z-0 bg-cover bg-center transition-all duration-500"
+            style={{ 
+                backgroundImage: `url(${bgImageUrl})`, 
+                filter: `blur(${bgBlur}px)` 
+            }}
+          />
+      )}
+       <div 
+        className="absolute inset-0 z-10"
+        style={{
+          background: `radial-gradient(circle at center, transparent 40%, hsl(var(--background)) 90%)`,
+        }}
+      />
       {batteryLevel !== null && (
         <button 
             onClick={onSettingsClick} 
@@ -154,7 +179,7 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
             <span>{batteryLevel}%</span>
         </button>
       )}
-      {weatherData && !error && (
+      {weatherData && !error && !bgImageUrl && (
         <Image
             src="https://placehold.co/1080x1920.png"
             alt={weatherData.condition}
@@ -194,7 +219,10 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
           )}
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
-            <div className="text-7xl font-bold font-headline tracking-tighter">
+            <div 
+                className="text-7xl font-bold font-headline tracking-tighter"
+                style={{ textShadow: timeShadow }}
+            >
                 {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : <Skeleton className="w-64 h-20" />}
             </div>
             <div className="text-lg text-muted-foreground">
@@ -217,7 +245,7 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
                     </div>
                 </div>
             )}
-            {!error && (
+            {!error && weatherData && (
             <>
             <div className="flex items-end justify-between">
                 <div className="flex items-start">
@@ -237,6 +265,24 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
                 </div>
             </div>
             </>
+            )}
+            {!error && !weatherData && loading && (
+                 <>
+                    <div className="flex items-end justify-between">
+                        <div className="flex items-start">
+                            <Skeleton className="w-24 h-24" />
+                        </div>
+                        <Skeleton className="w-16 h-16 rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-sm mt-4">
+                        <div className="flex items-center justify-center gap-2">
+                            <Skeleton className="w-20 h-5" />
+                        </div>
+                        <div className="flex items-center justify-center gap-2">
+                            <Skeleton className="w-24 h-5" />
+                        </div>
+                    </div>
+                 </>
             )}
         </CardContent>
       </div>
@@ -267,3 +313,5 @@ export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
     </Card>
   );
 }
+
+    

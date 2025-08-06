@@ -11,8 +11,12 @@ import { TodoList } from "@/components/dashboard/todo-list";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ArrowUp, ArrowDown, GripVertical, Moon, Sun, Maximize, Minimize, Settings as SettingsIcon } from 'lucide-react';
+import { ArrowUp, ArrowDown, GripVertical, Moon, Sun, Maximize, Minimize, Settings as SettingsIcon, Image as ImageIcon } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { useToast } from '@/hooks/use-toast';
 
 const componentMap = {
   WeatherClock: { name: 'Weather & Clock', Component: WeatherClock },
@@ -40,9 +44,17 @@ export default function Home() {
   const [isLayoutSettingsOpen, setIsLayoutSettingsOpen] = useState(false);
   const [isGeneralSettingsOpen, setIsGeneralSettingsOpen] = useState(false);
   const [isPomodoroSettingsOpen, setIsPomodoroSettingsOpen] = useState(false);
+  const [isBackgroundSettingsOpen, setIsBackgroundSettingsOpen] = useState(false);
+
   const [widgets, setWidgets] = useLocalStorage<WidgetKey[]>('dashboard-widgets-order', defaultWidgets);
   const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('dashboard-theme', 'light');
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Background Settings
+  const { toast } = useToast();
+  const [bgImageUrl, setBgImageUrl] = useLocalStorage<string>('dashboard-bg-image', '');
+  const [bgBlur, setBgBlur] = useLocalStorage<number>('dashboard-bg-blur', 4);
+  const [tempBgUrl, setTempBgUrl] = useState(bgImageUrl);
 
   const tapCount = useRef(0);
   const tapTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -148,6 +160,33 @@ export default function Home() {
     }
   };
 
+  const handleBgImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+          variant: 'destructive',
+          title: 'Image Too Large',
+          description: 'Please select an image smaller than 5MB.',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setBgImageUrl(dataUrl);
+        setTempBgUrl(dataUrl);
+        toast({ title: 'Background Updated', description: 'Your new background has been applied.' });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveBgUrl = () => {
+    setBgImageUrl(tempBgUrl);
+    toast({ title: 'Background Updated', description: 'Your new background has been applied.' });
+  };
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -166,6 +205,8 @@ export default function Home() {
               }
               if (widgetKey === 'WeatherClock') {
                 props.onSettingsClick = () => setIsGeneralSettingsOpen(true);
+                props.bgImageUrl = bgImageUrl;
+                props.bgBlur = bgBlur;
               }
 
               return (
@@ -227,6 +268,45 @@ export default function Home() {
                   <SettingsIcon className="h-8 w-8" />
                   <span className="text-sm font-medium">Pomodoro</span>
               </button>
+               <button onClick={() => { setIsGeneralSettingsOpen(false); setIsBackgroundSettingsOpen(true); }} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
+                  <ImageIcon className="h-8 w-8" />
+                  <span className="text-sm font-medium">Background</span>
+              </button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+       {/* Background Settings Sheet */}
+       <Sheet open={isBackgroundSettingsOpen} onOpenChange={setIsBackgroundSettingsOpen}>
+        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
+          <SheetHeader>
+            <SheetTitle>Customize Background</SheetTitle>
+          </SheetHeader>
+          <div className="py-4 space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="bg-url">Image URL</Label>
+              <div className="flex gap-2">
+                <Input id="bg-url" value={tempBgUrl} onChange={(e) => setTempBgUrl(e.target.value)} placeholder="Paste image URL here" />
+                <Button onClick={handleSaveBgUrl}>Apply</Button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="bg-upload">Upload from Device</Label>
+              <Input id="bg-upload" type="file" accept="image/*" onChange={handleBgImageUpload} />
+            </div>
+             <div className="space-y-2">
+              <Label>Blur Intensity: {bgBlur}px</Label>
+              <Slider
+                value={[bgBlur]}
+                onValueChange={(value) => setBgBlur(value[0])}
+                min={0}
+                max={40}
+                step={1}
+              />
+            </div>
+            {bgImageUrl && (
+                <Button variant="destructive" onClick={() => { setBgImageUrl(''); setTempBgUrl(''); }}>Remove Background</Button>
+            )}
           </div>
         </SheetContent>
       </Sheet>
@@ -234,3 +314,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

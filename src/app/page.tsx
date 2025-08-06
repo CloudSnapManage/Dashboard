@@ -303,7 +303,7 @@ export default function Home() {
               return (
                 <CarouselItem key={widgetKey}>
                   <div className="h-screen w-full p-4 sm:p-6 md:p-8 flex items-center justify-center">
-                    <div className="w-full h-full max-w-2xl">
+                    <div className="w-full h-full">
                       <WidgetComponent {...props} />
                     </div>
                   </div>

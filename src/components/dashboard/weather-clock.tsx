@@ -55,6 +55,7 @@ export function WeatherClock() {
         const result = await getWeatherDataByCoords(lat, lon);
         if (result.success && result.data) {
             setWeatherData(result.data);
+            setCustomLocation(result.data.city); // Save the fetched city
              setError(null);
         } else {
             setError(result.error || 'Failed to fetch weather.');

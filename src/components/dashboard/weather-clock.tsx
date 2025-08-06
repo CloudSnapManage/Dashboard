@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -99,7 +100,11 @@ export function WeatherClock() {
         requestLocationAccess();
     }
     
-    const timerId = setInterval(() => setTime(new Date()), 1000);
+    const timerId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setTime(new Date());
+      }
+    }, 1000);
 
     const updateBatteryStatus = (battery: any) => {
         setBatteryLevel(Math.round(battery.level * 100));
@@ -110,7 +115,7 @@ export function WeatherClock() {
         updateBatteryStatus(battery);
         battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
       }).catch((err: Error) => {
-        console.error("Permission for Battery Status API was denied:", err);
+        console.error("Could not access battery status:", err);
       });
     }
 
@@ -181,9 +186,9 @@ export function WeatherClock() {
             <div className="text-7xl font-bold font-headline tracking-tighter">
                 {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : <Skeleton className="w-64 h-20" />}
             </div>
-            <p className="text-lg text-muted-foreground">
+            <div className="text-lg text-muted-foreground">
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
-            </p>
+            </div>
         </CardContent>
          <CardContent className="flex-grow-0 flex flex-col justify-end">
             {error && !loading && (

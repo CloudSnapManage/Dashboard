@@ -24,7 +24,6 @@ export function WeatherClock() {
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
 
   useEffect(() => {
-    setTime(new Date());
     const timerId = setInterval(() => {
       setTime(new Date());
     }, 1000);
@@ -37,6 +36,8 @@ export function WeatherClock() {
       (navigator as any).getBattery().then((battery: any) => {
         updateBatteryStatus(battery);
         battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
+      }).catch((err: Error) => {
+        console.error("Could not get battery status:", err);
       });
     }
 
@@ -46,9 +47,16 @@ export function WeatherClock() {
         if ('getBattery' in navigator) {
             (navigator as any).getBattery().then((battery: any) => {
                 battery.removeEventListener('levelchange', () => updateBatteryStatus(battery));
+            }).catch((err: Error) => {
+              // No need to log again on cleanup
             });
         }
     };
+  }, []);
+  
+  // Render clock only on the client-side after mount
+  useEffect(() => {
+    setTime(new Date());
   }, []);
 
   return (

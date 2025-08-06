@@ -138,7 +138,6 @@ export default function Home() {
       setIsGeneralSettingsOpen(true);
     }
 
-
     setTouchStart(null);
   };
   

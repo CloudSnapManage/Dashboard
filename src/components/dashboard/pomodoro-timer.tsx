@@ -134,7 +134,7 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
     </Card>
      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
         <DialogContent
-          className="w-[90vw] max-w-md rounded-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:animate-slide-out-to-bottom-centered data-[state=open]:animate-slide-in-from-top-centered"
+          className="w-[90vw] max-w-md rounded-lg"
         >
           <DialogHeader>
             <DialogTitle>Pomodoro Settings</DialogTitle>

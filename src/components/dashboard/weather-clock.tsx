@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { Input } from '../ui/input';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { TimerMode } from './pomodoro-timer';
+import { cn } from '@/lib/utils';
 
 
 type WeatherData = {
@@ -200,6 +201,14 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
 
   const pomodoroModeText = pomodoroStatus?.mode === 'work' ? 'Work' : pomodoroStatus?.mode === 'shortBreak' ? 'Break' : 'L-Break';
 
+  const pomodoroBgClass = pomodoroStatus?.isActive
+  ? {
+      work: 'pomodoro-work',
+      shortBreak: 'pomodoro-short-break',
+      longBreak: 'pomodoro-long-break',
+    }[pomodoroStatus.mode]
+  : '';
+
 
   if (!isClient) {
     return (
@@ -221,7 +230,7 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
 
   return (
     <Card className="h-full flex flex-col relative overflow-hidden text-foreground bg-transparent">
-      {bgImageUrl && (
+       {bgImageUrl && (
          <div 
             className="absolute inset-0 z-0 bg-cover bg-center transition-all duration-500"
             style={{ 
@@ -236,19 +245,15 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
           background: `radial-gradient(circle at center, transparent 40%, hsl(var(--background)) 90%)`,
         }}
       />
-      {weatherData && !bgImageUrl && (
-        <Image
-            src="https://placehold.co/1080x1920.png"
-            alt={weatherData.condition || 'weather background'}
-            fill
-            className="absolute inset-0 z-0 opacity-30 blur-sm"
-            data-ai-hint={`${weatherData.condition} weather`}
-            priority
-        />
+      
+      {pomodoroBgClass && (
+        <div className={cn('absolute inset-0 z-10 opacity-70 transition-all duration-500', pomodoroBgClass)} />
       )}
+      
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
+
       <div className="relative z-20 flex flex-col h-full text-center">
-        <CardHeader className="p-2 sm:p-3 flex-shrink-0">
+        <CardHeader className="pt-2 px-4 flex-shrink-0">
            {batteryLevel !== null && (
             <button 
                 onClick={onSettingsClick} 
@@ -263,12 +268,12 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
                 <span>{pomodoroModeText}: {formatPomodoroTime(pomodoroStatus.secondsLeft)}</span>
             </div>
           )}
-          <div className="flex justify-center items-center gap-2">
+          <div className="flex justify-center items-center gap-1 mt-1">
             {loading ? (
-              <Skeleton className="h-6 w-3/5 mx-auto" />
+              <Skeleton className="h-5 w-2/5 mx-auto" />
             ) : (
               <CardTitle
-                className="text-lg sm:text-xl font-semibold cursor-pointer hover:text-primary transition-colors"
+                className="text-base sm:text-lg font-semibold cursor-pointer hover:text-primary transition-colors truncate"
                 onClick={() => {
                   setLocationInput(weatherData?.city || '');
                   setIsLocationModalOpen(true)
@@ -278,15 +283,15 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
               </CardTitle>
             )}
             {!loading && (
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsLocationModalOpen(true)}>
-                  <Edit className="h-4 w-4" />
+              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsLocationModalOpen(true)}>
+                  <Edit className="h-3 w-3" />
               </Button>
             )}
           </div>
           {loading ? (
-             <Skeleton className="h-5 w-2/5 mx-auto" />
+             <Skeleton className="h-4 w-1/3 mx-auto mt-1" />
           ) : (
-             <div className="text-sm text-muted-foreground">{weatherData?.condition}</div>
+             <div className="text-xs text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
         

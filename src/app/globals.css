@@ -30,6 +30,9 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    --pomodoro-work-gradient: linear-gradient(135deg, hsl(260, 100%, 95%), hsl(0, 0%, 100%));
+    --pomodoro-short-break-gradient: linear-gradient(135deg, hsl(195, 100%, 92%), hsl(0, 0%, 100%));
+    --pomodoro-long-break-gradient: linear-gradient(135deg, hsl(145, 100%, 92%), hsl(0, 0%, 100%));
   }
   .dark {
     --background: 210 15% 10%;
@@ -56,6 +59,9 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --pomodoro-work-gradient: linear-gradient(135deg, hsl(260, 50%, 20%), hsl(210, 15%, 25%));
+    --pomodoro-short-break-gradient: linear-gradient(135deg, hsl(195, 50%, 25%), hsl(210, 15%, 25%));
+    --pomodoro-long-break-gradient: linear-gradient(135deg, hsl(145, 50%, 25%), hsl(210, 15%, 25%));
   }
 }
 
@@ -96,5 +102,15 @@
 
   .animate-slide-out-to-bottom-centered {
     animation: slide-out-to-bottom-centered 0.3s ease-in;
+  }
+
+  .pomodoro-work {
+    background: var(--pomodoro-work-gradient);
+  }
+  .pomodoro-short-break {
+    background: var(--pomodoro-short-break-gradient);
+  }
+  .pomodoro-long-break {
+    background: var(--pomodoro-long-break-gradient);
   }
 }

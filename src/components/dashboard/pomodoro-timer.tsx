@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Dispatch, SetStateAction } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -10,10 +10,9 @@ import { Timer, Play, Pause, RotateCcw, Save } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import useLocalStorage from '@/hooks/use-local-storage';
 import { useToast } from '@/hooks/use-toast';
 
-type TimerMode = 'work' | 'shortBreak' | 'longBreak';
+export type TimerMode = 'work' | 'shortBreak' | 'longBreak';
 
 interface PomodoroSettings {
     work: number;
@@ -24,63 +23,43 @@ interface PomodoroSettings {
 interface PomodoroTimerProps {
   isSettingsOpen: boolean;
   setIsSettingsOpen: (isOpen: boolean) => void;
+  settings: PomodoroSettings;
+  setSettings: Dispatch<SetStateAction<PomodoroSettings>>;
+  mode: TimerMode;
+  totalSeconds: number;
+  secondsLeft: number;
+  isActive: boolean;
+  setIsActive: (isActive: boolean) => void;
+  switchMode: (newMode: TimerMode) => void;
 }
 
-export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTimerProps) {
+export function PomodoroTimer({ 
+    isSettingsOpen, 
+    setIsSettingsOpen,
+    settings,
+    setSettings,
+    mode,
+    totalSeconds,
+    secondsLeft,
+    isActive,
+    setIsActive,
+    switchMode,
+}: PomodoroTimerProps) {
   const { toast } = useToast();
-  const [settings, setSettings] = useLocalStorage<PomodoroSettings>('pomodoro-settings', {
-    work: 25,
-    shortBreak: 5,
-    longBreak: 15,
-  });
   const [tempSettings, setTempSettings] = useState<PomodoroSettings>(settings);
 
-  const [mode, setMode] = useState<TimerMode>('work');
-  const [totalSeconds, setTotalSeconds] = useState(settings.work * 60);
-  const [secondsLeft, setSecondsLeft] = useState(settings.work * 60);
-  const [isActive, setIsActive] = useState(false);
-
-  const switchMode = useCallback((newMode: TimerMode) => {
-    setIsActive(false);
-    setMode(newMode);
-    let newTotalSeconds;
-    switch (newMode) {
-      case 'shortBreak':
-        newTotalSeconds = settings.shortBreak * 60;
-        break;
-      case 'longBreak':
-        newTotalSeconds = settings.longBreak * 60;
-        break;
-      case 'work':
-      default:
-        newTotalSeconds = settings.work * 60;
-        break;
+  // When the settings modal opens, sync temp settings with the current settings
+  useEffect(() => {
+    if (isSettingsOpen) {
+      setTempSettings(settings);
     }
-    setTotalSeconds(newTotalSeconds);
-    setSecondsLeft(newTotalSeconds);
-  }, [settings]);
+  }, [isSettingsOpen, settings]);
   
-  // Update timer when settings change
+  // Update timer when settings change from props
   useEffect(() => {
     switchMode(mode);
-  }, [settings, switchMode, mode]);
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isActive && secondsLeft > 0) {
-      interval = setInterval(() => {
-        setSecondsLeft((seconds) => seconds - 1);
-      }, 1000);
-    } else if (isActive && secondsLeft === 0) {
-      // Automatically switch to the next mode
-      const nextMode = mode === 'work' ? 'shortBreak' : 'work';
-      switchMode(nextMode);
-      new Audio('/notification.mp3').play().catch(e => console.log("Failed to play sound"));
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isActive, secondsLeft, mode, switchMode]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings, mode]);
 
   const handleSaveSettings = () => {
     const newWork = Math.max(1, tempSettings.work);
@@ -89,7 +68,6 @@ export function PomodoroTimer({ isSettingsOpen, setIsSettingsOpen }: PomodoroTim
 
     const newSettings = { work: newWork, shortBreak: newShortBreak, longBreak: newLongBreak };
     setSettings(newSettings);
-    setTempSettings(newSettings);
     setIsSettingsOpen(false);
     toast({
       title: 'Settings Saved',

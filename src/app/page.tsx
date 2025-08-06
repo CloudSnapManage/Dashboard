@@ -1,10 +1,10 @@
 
 'use client';
 
-import { useState, TouchEvent, useEffect, useRef } from 'react';
+import { useState, TouchEvent, useEffect, useRef, useCallback } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
-import { PomodoroTimer } from "@/components/dashboard/pomodoro-timer";
+import { PomodoroTimer, TimerMode } from "@/components/dashboard/pomodoro-timer";
 import { QuickNotes } from "@/components/dashboard/quick-notes";
 import { TodoList } from "@/components/dashboard/todo-list";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
@@ -35,6 +35,11 @@ const defaultWidgets: WidgetKey[] = [
   'CalendarWidget',
 ];
 
+interface PomodoroSettings {
+    work: number;
+    shortBreak: number;
+    longBreak: number;
+}
 
 export default function Home() {
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
@@ -57,6 +62,37 @@ export default function Home() {
   const tapCount = useRef(0);
   const tapTimeout = useRef<NodeJS.Timeout | null>(null);
 
+  // Pomodoro state lifted up
+  const [pomodoroSettings, setPomodoroSettings] = useLocalStorage<PomodoroSettings>('pomodoro-settings', {
+    work: 25,
+    shortBreak: 5,
+    longBreak: 15,
+  });
+  const [pomodoroMode, setPomodoroMode] = useState<TimerMode>('work');
+  const [pomodoroTotalSeconds, setPomodoroTotalSeconds] = useState(pomodoroSettings.work * 60);
+  const [pomodoroSecondsLeft, setPomodoroSecondsLeft] = useState(pomodoroSettings.work * 60);
+  const [isPomodoroActive, setIsPomodoroActive] = useState(false);
+  
+  const switchPomodoroMode = useCallback((newMode: TimerMode) => {
+    setIsPomodoroActive(false);
+    setPomodoroMode(newMode);
+    let newTotalSeconds;
+    switch (newMode) {
+      case 'shortBreak':
+        newTotalSeconds = pomodoroSettings.shortBreak * 60;
+        break;
+      case 'longBreak':
+        newTotalSeconds = pomodoroSettings.longBreak * 60;
+        break;
+      case 'work':
+      default:
+        newTotalSeconds = pomodoroSettings.work * 60;
+        break;
+    }
+    setPomodoroTotalSeconds(newTotalSeconds);
+    setPomodoroSecondsLeft(newTotalSeconds);
+  }, [pomodoroSettings]);
+
   useEffect(() => {
     setIsClient(true);
     setTempBgUrl(bgImageUrl);
@@ -69,6 +105,24 @@ export default function Home() {
       document.documentElement.classList.remove('dark');
     }
   }, [theme]);
+  
+  // Pomodoro timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (isPomodoroActive && pomodoroSecondsLeft > 0) {
+      interval = setInterval(() => {
+        setPomodoroSecondsLeft((seconds) => seconds - 1);
+      }, 1000);
+    } else if (isPomodoroActive && pomodoroSecondsLeft === 0) {
+      const nextMode = pomodoroMode === 'work' ? 'shortBreak' : 'work';
+      switchPomodoroMode(nextMode);
+      new Audio('/notification.mp3').play().catch(e => console.log("Failed to play sound"));
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isPomodoroActive, pomodoroSecondsLeft, pomodoroMode, switchPomodoroMode]);
+
 
   // Filter out any widgets that are no longer in componentMap
   useEffect(() => {
@@ -154,11 +208,6 @@ export default function Home() {
     if (deltaY > 50 && Math.abs(deltaX) < 50) {
         setIsLayoutSettingsOpen(true);
     }
-
-    // Swipe Left to Right: Open General Settings
-    if (deltaX > 50 && Math.abs(deltaY) < 50) {
-        // This gesture is no longer used for settings.
-    }
     
     setTouchStart(null);
   };
@@ -228,11 +277,24 @@ export default function Home() {
               if (widgetKey === 'PomodoroTimer') {
                 props.isSettingsOpen = isPomodoroSettingsOpen;
                 props.setIsSettingsOpen = setIsPomodoroSettingsOpen;
+                props.settings = pomodoroSettings;
+                props.setSettings = setPomodoroSettings;
+                props.mode = pomodoroMode;
+                props.totalSeconds = pomodoroTotalSeconds;
+                props.secondsLeft = pomodoroSecondsLeft;
+                props.isActive = isPomodoroActive;
+                props.setIsActive = setIsPomodoroActive;
+                props.switchMode = switchPomodoroMode;
               }
               if (widgetKey === 'WeatherClock') {
                 props.onSettingsClick = () => setIsGeneralSettingsOpen(true);
                 props.bgImageUrl = bgImageUrl;
                 props.bgBlur = bgBlur;
+                props.pomodoroStatus = {
+                    isActive: isPomodoroActive,
+                    mode: pomodoroMode,
+                    secondsLeft: pomodoroSecondsLeft,
+                };
               }
 
               return (
@@ -343,5 +405,3 @@ export default function Home() {
 
     </div>
   );
-
-    

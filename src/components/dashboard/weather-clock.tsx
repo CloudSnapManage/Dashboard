@@ -12,6 +12,7 @@ import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '../ui/dialog';
 import { Input } from '../ui/input';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { TimerMode } from './pomodoro-timer';
 
 
 type WeatherData = {
@@ -28,13 +29,26 @@ type Quote = {
   author: string;
 };
 
+interface PomodoroStatus {
+    isActive: boolean;
+    mode: TimerMode;
+    secondsLeft: number;
+}
+
 interface WeatherClockProps {
   onSettingsClick?: () => void;
   bgImageUrl?: string;
   bgBlur?: number;
+  pomodoroStatus?: PomodoroStatus;
 }
 
-export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: WeatherClockProps) {
+const formatPomodoroTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoroStatus }: WeatherClockProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
@@ -184,6 +198,9 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
   
   const loading = isPending;
 
+  const pomodoroModeText = pomodoroStatus?.mode === 'work' ? 'Work' : pomodoroStatus?.mode === 'shortBreak' ? 'Break' : 'L-Break';
+
+
   if (!isClient) {
     return (
         <Card className="h-full flex flex-col relative overflow-hidden text-foreground bg-transparent">
@@ -240,6 +257,11 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
                 <Battery className="h-3 w-3" />
                 <span>{batteryLevel}%</span>
             </button>
+          )}
+          {pomodoroStatus?.isActive && (
+             <div className="absolute top-2 right-2 z-30 flex items-center gap-2 text-xs font-medium text-foreground bg-background/50 backdrop-blur-sm px-2 py-1 rounded-full">
+                <span>{pomodoroModeText}: {formatPomodoroTime(pomodoroStatus.secondsLeft)}</span>
+            </div>
           )}
           <div className="flex justify-center items-center gap-2">
             {loading ? (
@@ -380,5 +402,3 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4 }: Weathe
     </Card>
   );
 }
-
-    

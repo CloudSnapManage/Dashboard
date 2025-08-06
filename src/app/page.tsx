@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, TouchEvent, useEffect, useRef } from 'react';
+import { useState, TouchEvent, useEffect, useRef, MouseEvent } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { DailyQuote } from "@/components/dashboard/daily-quote";
@@ -132,6 +132,7 @@ export default function Home() {
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onClick={handleTap}
       className="w-full h-screen bg-background"
     >
       <Carousel className="w-full h-full">

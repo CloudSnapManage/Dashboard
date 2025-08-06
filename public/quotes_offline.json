@@ -1,29 +1,406 @@
-
 [
   {
-    "quote": "The only way to do great work is to love what you do.",
+    "quote": "Knowledge is power.",
+    "author": "Francis Bacon"
+  },
+  {
+    "quote": "Stay hungry. Stay foolish.",
     "author": "Steve Jobs"
   },
   {
-    "quote": "The best way to predict the future is to create it.",
-    "author": "Peter Drucker"
+    "quote": "Simplicity is the ultimate sophistication.",
+    "author": "Leonardo da Vinci"
   },
   {
-    "quote": "You cannot change what you are, only what you do.",
-    "author": "Philip Pullman"
+    "quote": "Life is short. Live it.",
+    "author": "Unknown"
   },
   {
-    "quote": "Strive not to be a success, but rather to be of value.",
-    "author": "Albert Einstein"
+    "quote": "To be is to do.",
+    "author": "Socrates"
   },
   {
-    "quote": "The mind is everything. What you think you become.",
+    "quote": "To do is to be.",
+    "author": "Jean-Paul Sartre"
+  },
+  {
+    "quote": "Do or do not. There is no try.",
+    "author": "Yoda"
+  },
+  {
+    "quote": "Time is money.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "quote": "Fortune favors the bold.",
+    "author": "Virgil"
+  },
+  {
+    "quote": "I think, therefore I am.",
+    "author": "René Descartes"
+  },
+  {
+    "quote": "Inhale courage, exhale fear.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Whatever you are, be a good one.",
+    "author": "Abraham Lincoln"
+  },
+  {
+    "quote": "Turn your wounds into wisdom.",
+    "author": "Oprah Winfrey"
+  },
+  {
+    "quote": "Less is more.",
+    "author": "Ludwig Mies van der Rohe"
+  },
+  {
+    "quote": "Dream big. Start small.",
+    "author": "Simon Sinek"
+  },
+  {
+    "quote": "The best is yet to come.",
+    "author": "Frank Sinatra"
+  },
+  {
+    "quote": "Well done is better than well said.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "quote": "You miss 100% of the shots you don’t take.",
+    "author": "Wayne Gretzky"
+  },
+  {
+    "quote": "Fall seven times, stand up eight.",
+    "author": "Japanese Proverb"
+  },
+  {
+    "quote": "Act without expectation.",
+    "author": "Lao Tzu"
+  },
+  {
+    "quote": "No guts, no glory.",
+    "author": "Frederick Blesse"
+  },
+  {
+    "quote": "Be yourself; everyone else is taken.",
+    "author": "Oscar Wilde"
+  },
+  {
+    "quote": "Silence is also an answer.",
+    "author": "Proverb"
+  },
+  {
+    "quote": "Do what you can, with what you have.",
+    "author": "Theodore Roosevelt"
+  },
+  {
+    "quote": "A journey of a thousand miles begins with a single step.",
+    "author": "Lao Tzu"
+  },
+  {
+    "quote": "Happiness depends upon ourselves.",
+    "author": "Aristotle"
+  },
+  {
+    "quote": "He who opens a school door, closes a prison.",
+    "author": "Victor Hugo"
+  },
+  {
+    "quote": "Love all, trust a few.",
+    "author": "William Shakespeare"
+  },
+  {
+    "quote": "Speak less than you know.",
+    "author": "William Shakespeare"
+  },
+  {
+    "quote": "Freedom lies in being bold.",
+    "author": "Robert Frost"
+  },
+  {
+    "quote": "The truth will set you free.",
+    "author": "Jesus"
+  },
+  {
+    "quote": "No one can make you feel inferior without your consent.",
+    "author": "Eleanor Roosevelt"
+  },
+  {
+    "quote": "Keep moving forward.",
+    "author": "Walt Disney"
+  },
+  {
+    "quote": "What we think, we become.",
     "author": "Buddha"
   },
   {
-    "quote": "An unexamined life is not worth living.",
-    "author": "Socrates"
+    "quote": "Life is what happens to us while we are making other plans.",
+    "author": "Allen Saunders"
+  },
+  {
+    "quote": "Work hard. Stay humble.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Do small things with great love.",
+    "author": "Mother Teresa"
+  },
+  {
+    "quote": "Everything has beauty, but not everyone sees it.",
+    "author": "Confucius"
+  },
+  {
+    "quote": "Be the change.",
+    "author": "Mahatma Gandhi"
+  },
+  {
+    "quote": "Create your own sunshine.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Success is a journey, not a destination.",
+    "author": "Arthur Ashe"
+  },
+  {
+    "quote": "The mind is everything.",
+    "author": "Buddha"
+  },
+  {
+    "quote": "Stay foolish to stay sane.",
+    "author": "Maxime Lagacé"
+  },
+  {
+    "quote": "Live and let live.",
+    "author": "Proverb"
+  },
+  {
+    "quote": "Seize the day.",
+    "author": "Horace"
+  },
+  {
+    "quote": "Don’t wait. Begin now.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Die with memories, not dreams.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Do less, better.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Make it happen.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Strive for progress, not perfection.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Discipline is freedom.",
+    "author": "Jocko Willink"
+  },
+  {
+    "quote": "Never stop learning.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Be curious, not judgmental.",
+    "author": "Walt Whitman"
+  },
+  {
+    "quote": "Let it go.",
+    "author": "Elsa"
+  },
+  {
+    "quote": "Grow through what you go through.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Let your light shine.",
+    "author": "Matthew 5:16"
+  },
+  {
+    "quote": "Stay present.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Failure is feedback.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Choose joy.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Your vibe attracts your tribe.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Peace begins with a smile.",
+    "author": "Mother Teresa"
+  },
+  {
+    "quote": "Keep it simple.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Live simply.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "This too shall pass.",
+    "author": "Persian Proverb"
+  },
+  {
+    "quote": "The best revenge is massive success.",
+    "author": "Frank Sinatra"
+  },
+  {
+    "quote": "Think less, feel more.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Less talk, more action.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "You are enough.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Be fearless.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Trust the timing.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Live without regrets.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Keep going.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Love never fails.",
+    "author": "1 Corinthians 13:8"
+  },
+  {
+    "quote": "Take the risk.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Lead with heart.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Kindness is free.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "You do you.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Start where you are.",
+    "author": "Arthur Ashe"
+  },
+  {
+    "quote": "Move in silence.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Less ego, more soul.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Purpose fuels passion.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Give without remembering. Receive without forgetting.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Create. Inspire. Repeat.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Live. Laugh. Love.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Everything is figureoutable.",
+    "author": "Marie Forleo"
+  },
+  {
+    "quote": "Keep showing up.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "You matter.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Progress over perfection.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Make your mark.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Bloom where you’re planted.",
+    "author": "Mary Engelbreit"
+  },
+  {
+    "quote": "Enjoy the little things.",
+    "author": "Robert Brault"
+  },
+  {
+    "quote": "Don't overthink it.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Focus and finish.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Practice makes progress.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Win the morning.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "One day at a time.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Mind over matter.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Let your faith be bigger than your fear.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Make yourself proud.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Your only limit is you.",
+    "author": "Unknown"
+  },
+  {
+    "quote": "Start small, think big.",
+    "author": "Unknown"
   }
 ]
-
-    

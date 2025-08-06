@@ -116,61 +116,8 @@ export function PomodoroTimer({
           </div>
         </CardContent>
       </Card>
-      <Sheet open={isSettingsOpen} onOpenChange={(isOpen) => { if(!isOpen) setTempSettings(settings); setIsSettingsOpen(isOpen); }}>
-        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
-          <SheetHeader>
-            <SheetTitle>Pomodoro Settings</SheetTitle>
-          </SheetHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="work-duration" className="text-right">
-                Work
-              </Label>
-              <Input
-                id="work-duration"
-                type="number"
-                min="1"
-                value={tempSettings.work}
-                onChange={(e) => setTempSettings({...tempSettings, work: parseInt(e.target.value, 10) || 1})}
-                className="col-span-3"
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="short-break-duration" className="text-right">
-                Short Break
-              </Label>
-              <Input
-                id="short-break-duration"
-                type="number"
-                min="1"
-                value={tempSettings.shortBreak}
-                onChange={(e) => setTempSettings({...tempSettings, shortBreak: parseInt(e.target.value, 10) || 1})}
-                className="col-span-3"
-              />
-            </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="long-break-duration" className="text-right">
-                Long Break
-              </Label>
-              <Input
-                id="long-break-duration"
-                type="number"
-                min="1"
-                value={tempSettings.longBreak}
-                onChange={(e) => setTempSettings({...tempSettings, longBreak: parseInt(e.target.value, 10) || 1})}
-                className="col-span-3"
-              />
-            </div>
-          </div>
-          <SheetFooter>
-            <Button variant="ghost" onClick={() => { setTempSettings(settings); setIsSettingsOpen(false); }}>Cancel</Button>
-            <Button onClick={handleSaveSettings}>
-                <Save className="mr-2 h-4 w-4" />
-                Save Changes
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
     </>
   );
 }
+
+    

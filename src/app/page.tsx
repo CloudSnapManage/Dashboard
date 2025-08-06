@@ -400,5 +400,57 @@ export default function Home() {
           </div>
         </SheetContent>
       </Sheet>
+
+      {/* Pomodoro Settings Sheet */}
+      <Sheet open={isPomodoroSettingsOpen} onOpenChange={setIsPomodoroSettingsOpen}>
+        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
+          <SheetHeader>
+            <SheetTitle>Pomodoro Settings</SheetTitle>
+          </SheetHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="work-duration" className="text-right">
+                Work
+              </Label>
+              <Input
+                id="work-duration"
+                type="number"
+                min="1"
+                value={pomodoroSettings.work}
+                onChange={(e) => setPomodoroSettings({...pomodoroSettings, work: parseInt(e.target.value, 10) || 1})}
+                className="col-span-3"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="short-break-duration" className="text-right">
+                Short Break
+              </Label>
+              <Input
+                id="short-break-duration"
+                type="number"
+                min="1"
+                value={pomodoroSettings.shortBreak}
+                onChange={(e) => setPomodoroSettings({...pomodoroSettings, shortBreak: parseInt(e.target.value, 10) || 1})}
+                className="col-span-3"
+              />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="long-break-duration" className="text-right">
+                Long Break
+              </Label>
+              <Input
+                id="long-break-duration"
+                type="number"
+                min="1"
+                value={pomodoroSettings.longBreak}
+                onChange={(e) => setPomodoroSettings({...pomodoroSettings, longBreak: parseInt(e.target.value, 10) || 1})}
+                className="col-span-3"
+              />
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
+
+    

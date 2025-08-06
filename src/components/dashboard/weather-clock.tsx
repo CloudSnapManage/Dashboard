@@ -72,7 +72,8 @@ export function WeatherClock() {
               fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
             },
             (err) => {
-              setError('Location access denied. Set a location manually or enable it in your browser settings.');
+              console.error(`Geolocation error: ${err.message}`);
+              setError('Could not get location. Please set one manually.');
               toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location.'});
             }
           );
@@ -160,7 +161,7 @@ export function WeatherClock() {
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div className="text-7xl font-bold font-headline tracking-tighter">
-                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : <Skeleton className="w-64 h-20" />}
+                {time ? time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : <Skeleton className="w-64 h-20" />}
             </div>
             <div className="text-lg text-muted-foreground">
                 {time ? time.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : <Skeleton className="w-48 h-6 mt-2" />}
@@ -170,9 +171,9 @@ export function WeatherClock() {
             {error && !loading && (
                 <div className="flex flex-col items-center justify-center h-full gap-4 p-4">
                     <p className="text-destructive text-center">{error}</p>
-                    <Button onClick={requestLocationAccess} variant="outline">
-                        <LocateFixed className="mr-2" />
-                        Use My Location
+                    <Button onClick={() => setIsLocationModalOpen(true)} variant="outline">
+                        <Edit className="mr-2" />
+                        Set Location Manually
                     </Button>
                 </div>
             )}
@@ -226,5 +227,3 @@ export function WeatherClock() {
     </Card>
   );
 }
-
-    

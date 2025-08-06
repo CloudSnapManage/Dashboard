@@ -64,20 +64,30 @@ export function WeatherClock({ onSettingsClick, bgImageUrl, bgBlur = 4, pomodoro
   const [quote, setQuote] = useState<Quote | null>(null);
   const [isQuotePending, startQuoteTransition] = useTransition();
 
+  const getOfflineQuote = async () => {
+    try {
+      const response = await fetch('/quotes_offline.json');
+      if (!response.ok) throw new Error('Offline quotes not found');
+      const quotes: Quote[] = await response.json();
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      setQuote(randomQuote);
+    } catch (error) {
+      console.error("Failed to load offline quote:", error);
+      // Final fallback
+      if (!quote) {
+        setQuote({ quote: 'The best way to predict the future is to create it.', author: 'Peter Drucker' });
+      }
+    }
+  };
+
   const handleFetchQuote = () => {
     startQuoteTransition(async () => {
       const result = await fetchDailyQuote('inspiration');
       if (result.success && result.data) {
         setQuote(result.data);
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: result.error,
-        });
-        if (!quote) {
-            setQuote({ quote: 'The best way to predict the future is to create it.', author: 'Peter Drucker' });
-        }
+        console.error("Failed to fetch daily quote, using offline fallback.", result.error);
+        await getOfflineQuote();
       }
     });
   };

@@ -11,7 +11,7 @@ import { DailyQuote } from '@/components/dashboard/daily-quote';
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ArrowUp, ArrowDown, GripVertical, Moon, Sun, Maximize, Minimize, Settings as SettingsIcon, Image as ImageIcon } from 'lucide-react';
+import { ArrowUp, ArrowDown, GripVertical, Moon, Sun, Maximize, Minimize, Settings as SettingsIcon, Image as ImageIcon, LayoutList } from 'lucide-react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -207,9 +207,9 @@ export default function Home() {
       return;
     }
 
-    // Swipe Down: Open Layout Settings
+    // Swipe Down: Open General Settings
     if (deltaY > 50 && Math.abs(deltaX) < 50) {
-        setIsLayoutSettingsOpen(true);
+        setIsGeneralSettingsOpen(true);
     }
     
     setTouchStart(null);
@@ -303,7 +303,7 @@ export default function Home() {
               return (
                 <CarouselItem key={widgetKey}>
                   <div className="h-screen w-full p-4 sm:p-6 md:p-8 flex items-center justify-center">
-                    <div className="w-full h-full">
+                    <div className="w-full h-full max-w-none">
                       <WidgetComponent {...props} />
                     </div>
                   </div>
@@ -315,11 +315,11 @@ export default function Home() {
 
       {/* Layout Settings Sheet */}
       <Sheet open={isLayoutSettingsOpen} onOpenChange={setIsLayoutSettingsOpen}>
-        <SheetContent side="bottom" className="h-[80vh] flex flex-col">
+        <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Customize Layout</SheetTitle>
           </SheetHeader>
-          <div className="flex-grow overflow-y-auto pr-4">
+          <div className="flex-grow overflow-y-auto pr-4 py-4">
             <ul className="space-y-2">
                 {widgets.map((widgetKey, index) => {
                     const WidgetInfo = componentMap[widgetKey];
@@ -348,11 +348,11 @@ export default function Home() {
 
       {/* General Settings Sheet */}
       <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
-        <SheetContent side="left" className="w-[85vw] sm:w-[400px]">
+        <SheetContent side="bottom" className="h-auto">
           <SheetHeader>
             <SheetTitle>Settings</SheetTitle>
           </SheetHeader>
-          <div className="py-4 grid grid-cols-2 gap-4">
+          <div className="py-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
               <button onClick={toggleTheme} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
                   {theme === 'light' ? <Moon className="h-8 w-8" /> : <Sun className="h-8 w-8" />}
                   <span className="text-sm font-medium">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
@@ -368,6 +368,10 @@ export default function Home() {
                <button onClick={() => { setIsGeneralSettingsOpen(false); setIsBackgroundSettingsOpen(true); }} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
                   <ImageIcon className="h-8 w-8" />
                   <span className="text-sm font-medium">Background</span>
+              </button>
+              <button onClick={() => { setIsGeneralSettingsOpen(false); setIsLayoutSettingsOpen(true); }} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
+                  <LayoutList className="h-8 w-8" />
+                  <span className="text-sm font-medium">Layout</span>
               </button>
           </div>
         </SheetContent>

@@ -32,10 +32,14 @@ const getDailyQuotePrompt = ai.definePrompt({
   name: 'getDailyQuotePrompt',
   input: {schema: GetDailyQuoteInputSchema},
   output: {schema: GetDailyQuoteOutputSchema},
-  prompt: `You are an expert quote generator. You will generate a quote based on the topic.
+  prompt: `You are an expert quote generator. Generate a quote based on the provided topic.
 
-  Topic: {{{topic}}}
-  Quote:`, // Removed author since it should be determined by the model
+If the topic is empty or too generic, provide a general inspirational quote.
+
+Your response must be in a valid JSON format.
+
+Topic: {{{topic}}}
+`,
 });
 
 const getDailyQuoteFlow = ai.defineFlow(

@@ -206,11 +206,6 @@ export default function Home() {
       // Tap logic is now handled by onClick/handleTap for consistency
       return;
     }
-
-    // Swipe Down: Open General Settings
-    if (deltaY > 50 && Math.abs(deltaX) < 50) {
-        setIsGeneralSettingsOpen(true);
-    }
     
     setTouchStart(null);
   };

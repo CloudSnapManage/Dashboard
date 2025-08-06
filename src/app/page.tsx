@@ -1,3 +1,7 @@
+
+'use client';
+
+import { useState, TouchEvent } from 'react';
 import { CalendarWidget } from "@/components/dashboard/calendar";
 import { WeatherClock } from "@/components/dashboard/weather-clock";
 import { DailyQuote } from "@/components/dashboard/daily-quote";
@@ -7,40 +11,73 @@ import { TodoList } from "@/components/dashboard/todo-list";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 
 export default function Home() {
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
+
+  const handleTouchStart = (e: TouchEvent) => {
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleTouchEnd = (e: TouchEvent) => {
+    if (touchStartY === null) {
+      return;
+    }
+
+    const touchEndY = e.changedTouches[0].clientY;
+    const deltaY = touchStartY - touchEndY;
+
+    // Swipe up gesture
+    if (deltaY > 50) { // 50px threshold for swipe
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch((err) => {
+          console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+        });
+      }
+    }
+
+    setTouchStartY(null);
+  };
+
   return (
-    <Carousel className="w-full h-screen">
-      <CarouselContent>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <WeatherClock />
-          </div>
-        </CarouselItem>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <PomodoroTimer />
-          </div>
-        </CarouselItem>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <TodoList />
-          </div>
-        </CarouselItem>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <QuickNotes />
-          </div>
-        </CarouselItem>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <DailyQuote />
-          </div>
-        </CarouselItem>
-        <CarouselItem>
-          <div className="h-screen w-full p-4 sm:p-6">
-            <CalendarWidget />
-          </div>
-        </CarouselItem>
-      </CarouselContent>
-    </Carousel>
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="w-full h-screen"
+    >
+      <Carousel className="w-full h-full">
+        <CarouselContent>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <WeatherClock />
+            </div>
+          </CarouselItem>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <PomodoroTimer />
+            </div>
+          </CarouselItem>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <TodoList />
+            </div>
+          </CarouselItem>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <QuickNotes />
+            </div>
+          </CarouselItem>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <DailyQuote />
+            </div>
+          </CarouselItem>
+          <CarouselItem>
+            <div className="h-screen w-full p-4 sm:p-6">
+              <CalendarWidget />
+            </div>
+          </CarouselItem>
+        </CarouselContent>
+      </Carousel>
+    </div>
   );
 }

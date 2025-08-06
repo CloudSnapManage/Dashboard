@@ -133,11 +133,6 @@ export default function Home() {
         setIsLayoutSettingsOpen(true);
     }
     
-    // Swipe Right (Left to Right): Open General Settings
-    if (deltaX > 50 && Math.abs(deltaY) < 50) {
-      setIsGeneralSettingsOpen(true);
-    }
-
     setTouchStart(null);
   };
   
@@ -164,10 +159,19 @@ export default function Home() {
         <CarouselContent>
            {widgets.map((widgetKey) => {
               const WidgetComponent = componentMap[widgetKey].Component;
+              const props: any = {};
+              if (widgetKey === 'PomodoroTimer') {
+                props.isSettingsOpen = isPomodoroSettingsOpen;
+                props.setIsSettingsOpen = setIsPomodoroSettingsOpen;
+              }
+              if (widgetKey === 'WeatherClock') {
+                props.onSettingsClick = () => setIsGeneralSettingsOpen(true);
+              }
+
               return (
                 <CarouselItem key={widgetKey}>
                   <div className="h-screen w-full p-4 sm:p-6">
-                    {widgetKey === 'PomodoroTimer' ? <PomodoroTimer isSettingsOpen={isPomodoroSettingsOpen} setIsSettingsOpen={setIsPomodoroSettingsOpen} /> : <WidgetComponent />}
+                    <WidgetComponent {...props} />
                   </div>
                 </CarouselItem>
               );

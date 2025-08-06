@@ -23,7 +23,11 @@ type WeatherData = {
     icon: string;
 };
 
-export function WeatherClock() {
+interface WeatherClockProps {
+  onSettingsClick?: () => void;
+}
+
+export function WeatherClock({ onSettingsClick }: WeatherClockProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [time, setTime] = useState<Date | null>(null);
   const [batteryLevel, setBatteryLevel] = useState<number | null>(null);
@@ -75,7 +79,7 @@ export function WeatherClock() {
             (err) => {
               console.error(`Geolocation error: ${err.message}`);
               setError('Could not get location. Please set one manually.');
-              toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location. Please set it manually or grant permission.'});
+              toast({ variant: 'destructive', title: 'Location Error', description: 'Could not access your location. Please grant permission or set it manually.'});
             }
           );
         } else {
@@ -113,17 +117,24 @@ export function WeatherClock() {
     };
 
     if ('getBattery' in navigator) {
+      try {
         (navigator as any).getBattery().then((battery: any) => {
             updateBatteryStatus(battery);
             battery.addEventListener('levelchange', () => updateBatteryStatus(battery));
         }).catch((err: any) => {
-            console.error("Battery status API error:", err);
+            console.warn("Battery status API not available or permission denied:", err);
+            setBatteryLevel(null);
         });
+      } catch (err) {
+        console.warn("Error accessing battery status API:", err);
+        setBatteryLevel(null);
+      }
     }
 
     return () => {
         clearInterval(timerId);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customLocation]);
   
   useEffect(() => {
@@ -135,10 +146,13 @@ export function WeatherClock() {
   return (
     <Card className="h-full flex flex-col relative overflow-hidden">
       {batteryLevel !== null && (
-        <div className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full">
+        <button 
+            onClick={onSettingsClick} 
+            className="absolute top-4 left-4 z-30 flex items-center gap-2 text-sm font-medium text-foreground bg-background/50 backdrop-blur-sm px-3 py-1 rounded-full cursor-pointer hover:bg-background/70 transition-colors"
+        >
             <Battery className="h-4 w-4" />
             <span>{batteryLevel}%</span>
-        </div>
+        </button>
       )}
       {weatherData && !error && (
         <Image
@@ -176,7 +190,7 @@ export function WeatherClock() {
           {loading ? (
              <Skeleton className="h-6 w-1/3 mx-auto" />
           ) : (
-             <CardDescription className="text-base">{weatherData?.condition}</CardDescription>
+             <div className="text-base text-muted-foreground">{weatherData?.condition}</div>
           )}
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">

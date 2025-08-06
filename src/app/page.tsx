@@ -343,11 +343,11 @@ export default function Home() {
 
       {/* General Settings Sheet */}
       <Sheet open={isGeneralSettingsOpen} onOpenChange={setIsGeneralSettingsOpen}>
-        <SheetContent side="bottom" className="h-auto">
+        <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
           <SheetHeader>
             <SheetTitle>Settings</SheetTitle>
           </SheetHeader>
-          <div className="py-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="py-4 grid grid-cols-2 sm:grid-cols-2 gap-4">
               <button onClick={toggleTheme} className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 aspect-square transition-colors">
                   {theme === 'light' ? <Moon className="h-8 w-8" /> : <Sun className="h-8 w-8" />}
                   <span className="text-sm font-medium">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
@@ -411,3 +411,4 @@ export default function Home() {
   );
 
     
+

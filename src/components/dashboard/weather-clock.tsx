@@ -74,7 +74,7 @@ export function WeatherClock() {
         </CardHeader>
         <CardContent className="flex-grow flex flex-col justify-center items-center">
             <div className="text-7xl font-bold font-headline tracking-tighter">
-                {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
             <p className="text-lg text-muted-foreground">
                 {time.toLocaleDateString([], {
